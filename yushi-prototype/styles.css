@@ -1,0 +1,4471 @@
+/* 原型框架与通用控件 */
+
+:root {
+  --bg: #f7f6ee;
+  --base: #e6e9df;
+  --white: #fffdf7;
+  --ink: #253127;
+  --mut: #57675a;
+  --green: #244b38;
+  --mint: #e5ecdd;
+  --line: #dedfd3;
+  --warm: #f6e6c9;
+  --red: #953f2c;
+  --serif: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    sans-serif;
+  color: var(--ink);
+  background: var(--base);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #aa651f;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.stage {
+  display: grid;
+  grid-template-columns: 265px 408px;
+  gap: 46px;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+}
+.rail h1 {
+  font: 750 57px/1.12 var(--serif);
+  color: var(--forest);
+  letter-spacing: 0.12em;
+  margin: 8px 0 12px;
+}
+.rail p {
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.7;
+}
+.rail nav {
+  display: grid;
+  gap: 4px;
+  margin: 22px 0 18px;
+  padding-block: 14px;
+  border-block: 1px solid #cbd8cc;
+}
+.rail nav button {
+  border: 0;
+  background: none;
+  text-align: left;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.rail nav button.active {
+  background: #d4dfcf;
+  font-weight: 760;
+}
+.phone {
+  height: min(875px, calc(100dvh - 48px));
+  min-height: 560px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 408px;
+  border: 1px solid #b9c4b7;
+  border-radius: 43px;
+  box-shadow: 0 26px 70px #1b35232b;
+  background: var(--bg);
+}
+.status {
+  height: 34px;
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 25px 3px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.top {
+  padding: 3px 13px;
+  display: grid;
+  grid-template-columns: 46px 1fr 46px;
+  align-items: center;
+  text-align: center;
+  height: 54px;
+  flex: none;
+  font-size: 14px;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--green);
+}
+svg.ico {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.view {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 19px 20px;
+  scrollbar-width: thin;
+}
+.bar {
+  display: grid;
+  gap: 8px;
+  padding: 10px 19px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 5px 9px 4px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.tabs button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--mut);
+  font-size: 10px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 48px;
+}
+.tabs button.on {
+  color: var(--green);
+  font-weight: 800;
+}
+.tabs span:first-child {
+  padding: 3px 10px;
+  border-radius: 15px;
+  display: flex;
+}
+.tabs .on span:first-child {
+  background: #dce8d7;
+}
+.indicator {
+  margin: 5px auto max(7px, env(safe-area-inset-bottom));
+  height: 4px;
+  width: 114px;
+  flex: none;
+  border-radius: 4px;
+  background: #26352b;
+}
+.overline {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #436451;
+  font-weight: 800;
+}
+.title {
+  font: 800 35px/1.14 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 9px 0;
+}
+.sub {
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+.section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+.section h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.section button,
+.link {
+  min-height: 36px;
+  padding: 5px 3px;
+  background: none;
+  border: 0;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 750;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 30px;
+  background: var(--mint);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 750;
+}
+.pill.warm {
+  background: var(--warm);
+  color: #6e4c29;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 7px 11px;
+  min-height: 37px;
+  background: var(--white);
+  font-size: 12px;
+}
+.chips button.sel {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--white);
+  overflow: hidden;
+}
+.listrow {
+  min-height: 54px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  text-align: left;
+  border: 0;
+  background: none;
+}
+.listrow + .listrow {
+  border-top: 1px solid var(--line);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.grow strong,
+.listrow strong {
+  display: block;
+  font-size: 14px;
+}
+.grow small,
+.listrow small,
+.muted {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.thumb {
+  width: 47px;
+  height: 42px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex: none;
+}
+.cover {
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 1.6;
+  background: #815743;
+  border-radius: 22px;
+  overflow: hidden;
+  margin: 12px 0 4px;
+  min-height: 175px;
+}
+.cover > .art {
+  position: absolute;
+  inset: 0;
+}
+.cover:after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, #17251bdc);
+}
+.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.over {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  right: 12px;
+  bottom: 13px;
+  color: #fff;
+}
+.over strong {
+  display: block;
+  font: 800 23px var(--serif);
+  margin-top: 4px;
+}
+.cover .pill {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 12px;
+  background: #fff7eb;
+}
+.btn {
+  min-height: 47px;
+  width: 100%;
+  border: 0;
+  color: white;
+  background: var(--green);
+  font-weight: 750;
+  border-radius: 14px;
+  padding: 10px 12px;
+  line-height: 1.2;
+}
+.btn.light {
+  background: var(--mint);
+  color: var(--green);
+}
+.btn.ghost {
+  background: none;
+  color: var(--green);
+  min-height: 41px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.note {
+  padding: 11px 13px;
+  background: var(--mint);
+  border-radius: 13px;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 11px 0;
+  color: #284b38;
+}
+.note.warn {
+  background: var(--warm);
+  color: #6d4b2b;
+}
+.empty {
+  padding: 21px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mut);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.tile {
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 17px;
+  overflow: hidden;
+  text-align: left;
+}
+.tile .pic {
+  aspect-ratio: 1.45;
+  overflow: hidden;
+}
+.tile .meta {
+  padding: 9px 10px 12px;
+}
+.tile b {
+  font-size: 14px;
+}
+.tile small {
+  display: block;
+  font-size: 11px;
+  color: var(--mut);
+  margin-top: 4px;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 13px 0;
+}
+.week button {
+  border: 0;
+  background: #e9ebdf;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  border-radius: 11px;
+  font-size: 11px;
+  min-height: 54px;
+}
+.week button b {
+  font-size: 15px;
+}
+.week .sel {
+  background: var(--green);
+  color: white;
+}
+.meal {
+  margin-bottom: 9px;
+}
+.meal-title {
+  font-size: 14px;
+  font-weight: 750;
+}
+.square {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--mint);
+  color: var(--green);
+  flex: none;
+}
+.square svg {
+  width: 18px;
+  height: 18px;
+}
+.tagline {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 9px 0 12px;
+}
+.label {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+  font-size: 13px;
+  font-weight: 720;
+}
+.label input,
+.label textarea,
+.label select,
+.search {
+  background: var(--white);
+  border: 1px solid #c8d1c3;
+  min-height: 44px;
+  border-radius: 12px;
+  width: 100%;
+  padding: 9px 11px;
+}
+.label textarea {
+  min-height: 74px;
+}
+.ck {
+  accent-color: var(--green);
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+}
+.done strong {
+  text-decoration: line-through;
+  color: var(--mut);
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #15261d77;
+  display: flex;
+  align-items: end;
+}
+.sheet {
+  width: 100%;
+  max-height: 86%;
+  overflow: auto;
+  background: var(--bg);
+  border-radius: 25px 25px 0 0;
+  padding: 14px 18px 22px;
+}
+.sheet h2 {
+  font: 800 24px var(--serif);
+  margin: 10px 0;
+}
+.sheet .btn {
+  margin-top: 6px;
+}
+.handle {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto;
+  background: #aab6a8;
+  border-radius: 7px;
+}
+.toast {
+  display: none;
+  position: absolute;
+  bottom: 83px;
+  left: 18px;
+  right: 18px;
+  z-index: 50;
+  background: #234433;
+  color: white;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.toast.on {
+  display: block;
+}
+.embed {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+}
+.embedbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 49px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.embedbar b {
+  font-size: 13px;
+}
+.smallcaps {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.progress {
+  height: 7px;
+  background: #dce5d9;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  background: var(--green);
+  height: 100%;
+}
+.num {
+  font: 800 45px var(--serif);
+  margin: 12px 0;
+}
+.faint {
+  border: 1px solid var(--line);
+  color: var(--green);
+  border-radius: 10px;
+  background: none;
+  padding: 6px 10px;
+  font-size: 12px;
+  min-height: 35px;
+}
+.rowbtn {
+  cursor: pointer;
+}
+.profileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  border: 0;
+  border-radius: 19px;
+  background: var(--wash);
+  color: var(--ink);
+  padding: 16px;
+  text-align: left;
+}
+.profileIdentity .avatarFace {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  background: var(--jade);
+  color: white;
+  font-size: 23px;
+}
+.profileIdentity strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.profileIdentity > .ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.kpis > div {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  text-align: center;
+  padding: 10px 2px;
+}
+.kpis strong {
+  font: 750 22px var(--serif);
+  display: block;
+}
+.kpis small {
+  font-size: 11px;
+  color: var(--mut);
+}
+@media (max-width: 780px) {
+  .stage {
+    display: block;
+    padding: 0;
+  }
+  .rail {
+    display: none;
+  }
+  .phone {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .status {
+    padding-top: env(safe-area-inset-top);
+    height: calc(31px + env(safe-area-inset-top));
+  }
+  .view,
+  .bar {
+    padding-inline: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view {
+    animation: in 0.17s ease-out;
+  }
+  @keyframes in {
+    from {
+      opacity: 0.65;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* 用餐场景与推荐 */
+
+:root {
+  --ai: #2b543e;
+  --leaf: #dce8d5;
+  --amber: #f3e1bc;
+}
+.tabs .lensTap {
+  transform: translateY(-7px);
+  color: var(--green);
+  font-weight: 800;
+  align-content: center;
+}
+.tabs .lensTap span:first-child,
+.tabs .lensTap.on span:first-child {
+  width: 43px;
+  height: 40px;
+  justify-content: center;
+  align-items: center;
+  background: var(--ai);
+  color: #fff;
+  border-radius: 15px;
+  padding: 0;
+  box-shadow: 0 4px 10px #244b3840;
+}
+.align {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.heroAi {
+  padding: 15px;
+  background: #e1eadd;
+  border: 1px solid #ceddcb;
+  border-radius: 21px;
+  margin: 10px 0;
+}
+.heroAi h2 {
+  font: 800 22px/1.16 var(--serif);
+  margin: 7px 0;
+}
+.heroAi p {
+  font-size: 12px;
+  color: var(--mut);
+  margin: 4px 0 11px;
+}
+.entryAI {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.entryAI button {
+  background: var(--white);
+  border: 1px solid var(--line);
+  min-height: 88px;
+  border-radius: 15px;
+  padding: 10px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--green);
+}
+.entryAI small {
+  display: block;
+  font-size: 10px;
+  color: var(--mut);
+  font-weight: 400;
+  margin-top: 5px;
+}
+.lensFrame {
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 1.04;
+  background: #20362b;
+  border-radius: 24px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.lensFrame > .art {
+  position: absolute;
+  inset: 0;
+}
+.lensFrame:after {
+  content: '';
+  position: absolute;
+  inset: 52% 0 0;
+  background: linear-gradient(transparent, #14291ddc);
+  pointer-events: none;
+}
+.focusBox {
+  position: absolute;
+  inset: 15% 16%;
+  border: 1px dashed #fffad0;
+  border-radius: 17px;
+  z-index: 1;
+}
+.lensFrame .pill {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+}
+.lensFrame .coverNote {
+  position: absolute;
+  z-index: 2;
+  bottom: 13px;
+  left: 13px;
+  color: white;
+  font-size: 12px;
+}
+.cameraBar {
+  display: grid;
+  grid-template-columns: 1fr 78px 1fr;
+  align-items: center;
+  justify-items: center;
+  margin: 9px 0;
+}
+.shutterAI {
+  width: 59px;
+  height: 59px;
+  border-radius: 50%;
+  border: 2px solid var(--ai);
+  background: var(--ai);
+  color: #fff;
+  box-shadow: inset 0 0 0 4px var(--bg);
+  font-weight: 750;
+  font-size: 11px;
+}
+.captureChips {
+  margin-top: 7px;
+}
+.aiCard {
+  padding: 13px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 9px 0;
+}
+.aiCard h2 {
+  font: 800 21px var(--serif);
+  margin: 6px 0;
+}
+.aiCard p {
+  font-size: 12px;
+  color: var(--mut);
+  margin: 6px 0;
+  line-height: 1.55;
+}
+.context {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 9px 0;
+}
+.context button {
+  border: 1px solid #cad7c7;
+  background: #eef1e7;
+  border-radius: 12px;
+  color: var(--green);
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tiny {
+  font-size: 10px;
+  color: var(--mut);
+  line-height: 1.5;
+}
+.resultThumb {
+  float: right;
+  width: 63px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fullW {
+  width: 100%;
+}
+
+/* 底部导航与购物清单 */
+
+.homeLead .cover {
+  margin-top: 7px;
+}
+.homeLead .btn {
+  margin-top: 8px;
+}
+.miniEntry,
+.statusMeal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #e4ecdf;
+  border: 1px solid #d1dfd1;
+  border-radius: 16px;
+  padding: 11px;
+  text-align: left;
+  width: 100%;
+  color: #234a37;
+  margin: 11px 0;
+}
+.statusMeal {
+  background: var(--white);
+  border-color: var(--line);
+}
+.miniEntry strong,
+.statusMeal strong {
+  font-size: 13px;
+}
+.miniEntry small,
+.statusMeal small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 3px;
+  color: var(--mut);
+}
+.avatarBtn {
+  justify-self: end;
+}
+.avatarFace {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #c2d3bf;
+  background: #dce8d8;
+  color: #345842;
+  font: 750 15px var(--serif);
+}
+.lensSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #e5eadf;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 5px;
+  margin: 2px 0 10px;
+}
+.lensSwitch button {
+  border: 0;
+  background: none;
+  border-radius: 11px;
+  min-height: 40px;
+  font-size: 13px;
+  color: #425749;
+  font-weight: 750;
+}
+.lensSwitch .active {
+  background: #254a38;
+  color: white;
+}
+.lensFrame.v3frame {
+  max-height: 280px;
+}
+.lensViewRecording .shutterAI {
+  background: #872e36;
+  border-color: #872e36;
+}
+.modeNote {
+  font-size: 11px;
+  color: var(--mut);
+  line-height: 1.5;
+}
+
+/* 周餐单与用餐安排 */
+
+.detailActions {
+  padding: 9px 17px 7px;
+}
+.detailActions .detailActionSecondary {
+  min-height: 36px;
+  background: none;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 720;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9bac97;
+}
+.planFrame {
+  margin-top: 11px;
+}
+.slot4 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-radius: 16px;
+  width: 100%;
+  padding: 12px 13px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  text-align: left;
+  min-height: 67px;
+  margin-bottom: 8px;
+}
+.slot4 .slotTitle {
+  display: block;
+  font-size: 14px;
+  font-weight: 760;
+}
+.slot4 .slotSub {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.slot4 .slotGhost {
+  color: #607363;
+}
+.slot4 .pill {
+  white-space: nowrap;
+}
+.slot4 .ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.miniShop4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--white);
+  margin: 12px 0 4px;
+  font-size: 12px;
+  color: var(--mut);
+}
+.miniShop4 button {
+  background: none;
+  color: var(--green);
+  border: 0;
+  font-size: 12px;
+  font-weight: 750;
+  min-height: 34px;
+}
+
+/* 拍摄与照片预览 */
+:root {
+  --ink: #222d25;
+  --muted: #59665c;
+  --paper: #f8f5ed;
+  --card: #fffdf6;
+  --jade: #284b3b;
+  --line: #e1dbcf;
+  --pale: #e8ece0;
+  --focus: #a7622c;
+}
+body {
+  background: #e8e8df;
+}
+::selection {
+  color: #f9f6ed;
+  background: #385747;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #a7622c;
+  outline-offset: 3px;
+}
+.stage {
+  gap: clamp(28px, 6vw, 85px);
+}
+.rail button.active {
+  background: #dde6d9;
+  color: #264637;
+}
+.phone {
+  isolation: isolate;
+  background: var(--paper);
+}
+.view {
+  padding-inline: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbc7bb transparent;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.top strong {
+  font-weight: 760;
+}
+.title,
+.home5 h1 {
+  color: #222d25;
+  font-size: clamp(30px, 8vw, 39px);
+  letter-spacing: -0.038em;
+  line-height: 1.2;
+}
+.sub {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.avatarFace {
+  background: #e6ebdf;
+  color: #243c30;
+}
+.home5 h1 {
+  margin: 15px 0 4px;
+}
+.home5 .sub {
+  margin-bottom: 20px;
+}
+.hero5 {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(230px, 66vw, 294px);
+  border: 0;
+  border-radius: 17px;
+  overflow: hidden;
+  text-align: left;
+  background: #452f23;
+  color: #fff7e9;
+  padding: 0;
+}
+.hero5 > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 49%;
+}
+.hero5::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, rgba(27, 18, 13, 0.9));
+}
+.hero5copy {
+  position: absolute;
+  z-index: 1;
+  left: 21px;
+  bottom: 18px;
+  display: grid;
+  gap: 4px;
+}
+.hero5copy > span {
+  font-size: 12px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.hero5copy strong {
+  font-family: var(--serif);
+  font-size: 31px;
+  letter-spacing: -0.028em;
+}
+.hero5copy .ico,
+.taste5 .ico {
+  width: 15px;
+  height: 15px;
+}
+.taste5 {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: #2b4b3b;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 2px;
+}
+.today5 {
+  margin-top: 20px;
+}
+.today5 .statusMeal {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding-inline: 2px;
+  box-shadow: none;
+}
+.tabs {
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  min-height: 59px;
+  padding: 4px 9px;
+}
+.tabs button {
+  min-height: 46px;
+}
+.tabs .on {
+  color: #284b3b;
+  font-weight: 790;
+}
+.tabs .on > span:first-child {
+  background: #e6ebdf;
+}
+.tabs .capLauncher {
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  background: none;
+}
+.tabs .capLauncher > span:first-child {
+  background: #284b3b;
+  color: #fff8ec;
+  width: 47px;
+  height: 39px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  margin: auto;
+}
+.tabs .capLauncher .ico {
+  width: 21px;
+  height: 21px;
+}
+.btn:not(.light):not(.ghost):not(.detailActionSecondary) {
+  background: #284b3b;
+  color: #fff9ed;
+}
+.week {
+  gap: 4px;
+  padding: 7px;
+  background: #ede9de;
+  border-radius: 15px;
+}
+.week button {
+  border: 0;
+  background: none;
+  min-height: 51px;
+  border-radius: 10px;
+}
+.week button.sel {
+  color: #fff9ed;
+  background: #284b3b;
+}
+.planFrame,
+.card {
+  border-color: var(--line);
+  box-shadow: none;
+  border-radius: 15px;
+}
+.slot4:active,
+.listrow[data-do]:active {
+  background: #eeeee4;
+}
+.slotSub.slotGhost {
+  color: #63685e;
+}
+.grid {
+  gap: 12px;
+}
+.tile {
+  box-shadow: none;
+}
+.tile .pic img,
+.square img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile .meta {
+  padding: 10px 11px 12px;
+}
+.cover {
+  border-radius: 16px;
+}
+.cover img.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media5 {
+  margin: 14px 0 4px;
+}
+.mediaItem5 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  padding: 8px;
+  margin-bottom: 5px;
+}
+.mediaItem5 > img {
+  width: 58px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.mediaItem5 small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 3px;
+}
+.toast button {
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 750;
+}
+.capOverlay5 {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  padding-top: 16px;
+  background: #10181073;
+}
+.capModal5 {
+  isolation: isolate;
+  background: #18251e;
+  color: #fbf4e7;
+  border-radius: 27px 27px 0 0;
+  width: 100%;
+  height: min(650px, 85%);
+  display: flex;
+  flex-direction: column;
+  padding: 7px 14px max(12px, env(safe-area-inset-bottom));
+  animation: capEnter5 0.22s cubic-bezier(0.2, 0.72, 0.25, 1);
+  box-shadow: 0 -10px 34px #0c130f29;
+}
+@keyframes capEnter5 {
+  from {
+    transform: translateY(26px);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.capGrab5 {
+  flex: none;
+  width: 32px;
+  height: 3px;
+  margin: 1px auto 3px;
+  background: #ffffff46;
+  border-radius: 9px;
+}
+.capHead5 {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr);
+  height: 51px;
+  flex: none;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 4px;
+}
+.capHead5 strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.capClose5,
+.capText5,
+.capAux5 {
+  background: none;
+  color: inherit;
+  border: 0;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.capClose5 {
+  justify-self: start;
+}
+.capClose5 .ico {
+  width: 19px;
+  height: 19px;
+}
+.capText5 {
+  font-size: 13px;
+  justify-self: end;
+  justify-content: end;
+}
+.capView5 {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 14px;
+  background: #422d20;
+  overflow: hidden;
+}
+.capMedia5 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+video.capMedia5 {
+  object-fit: contain;
+  background: #111a15;
+}
+.capStamp5,
+.recBadge5 {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  background: #151b16db;
+  color: #fff8ea;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.capFocus5 {
+  position: absolute;
+  inset: 21% 20%;
+  pointer-events: none;
+}
+.capFocus5 i {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border: 0 solid #fff3d7;
+  border-radius: 2px;
+}
+.capFocus5 i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.capFocus5 i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+.capFocus5 i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+.capFocus5 i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+.capView5 .recFrame5,
+.recBadge5 {
+  display: none;
+}
+.recording5 .recFrame5 {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.recording5 .recBadge5 {
+  display: block;
+}
+.recBadge5 i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #f27059;
+  border-radius: 50%;
+}
+.captureControls5 {
+  flex: none;
+}
+.captureControls5 p {
+  color: #d5ded0;
+  text-align: center;
+  font-size: 12px;
+  margin: 11px 0 7px;
+}
+.captureControls5 > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  justify-items: center;
+  align-items: center;
+}
+.capAux5 {
+  min-width: 60px;
+  gap: 3px;
+  align-content: center;
+  padding: 0;
+}
+.capAux5 .ico {
+  width: 20px;
+  height: 20px;
+}
+.capAux5 small {
+  font-size: 10px;
+  color: #e4e8dc;
+}
+.capShutter5 {
+  width: 63px;
+  height: 63px;
+  border: 2px solid #faf4e9;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.capShutter5 i {
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  background: #f7efdd;
+}
+.recording5 .capShutter5 i {
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  background: #f27059;
+}
+.capActions5 {
+  margin-top: 11px;
+  display: grid;
+  gap: 8px;
+  flex: none;
+}
+.capPair5 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.capPair5 button {
+  background: #2c3b32;
+  color: #fff9ed;
+  border: 1px solid #5d6a5d;
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.capActions5 .btn {
+  background: #f5eedf !important;
+  color: #24382d !important;
+}
+.capModal5.capTarget5 {
+  height: auto;
+  background: #f8f5ed;
+  color: #223126;
+  padding-inline: 19px;
+  padding-bottom: 24px;
+}
+.capTarget5 .capGrab5 {
+  background: #c7cabe;
+}
+.capDestination5 .capHint5 {
+  font-size: 13px;
+  color: #4f6255;
+  margin: 10px 0 15px;
+}
+.capDestination5 .label {
+  color: inherit;
+}
+@media (max-width: 420px) {
+  .view {
+    padding-inline: 17px;
+  }
+  .capModal5 {
+    height: min(635px, 86%);
+  }
+  .hero5copy {
+    left: 17px;
+  }
+}
+@media (max-height: 650px) {
+  .capModal5 {
+    height: 94%;
+  }
+  .capView5 {
+    min-height: 105px;
+  }
+  .capTarget5 {
+    overflow: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capModal5 {
+    animation: none;
+  }
+}
+:root {
+  --bg: var(--paper);
+  --white: var(--card);
+  --green: var(--jade);
+  --mut: var(--muted);
+}
+.localCap5 {
+  font-size: 11px;
+  color: #d3ded2;
+  text-align: center;
+  margin: 0;
+}
+
+/* 首页与食谱详情 */
+:root {
+  --paper: #fbfbf6;
+  --card: #fffef9;
+  --ink: #17251d;
+  --muted: #546358;
+  --jade: #234e3d;
+  --pale: #e8eee5;
+  --line: #dfe6dc;
+  --zest: #e4ed99;
+  --wash: #eef2e9;
+  --forest: #1a3027;
+  --sans:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    sans-serif;
+}
+body {
+  background: #e8ede4;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.phone {
+  background: var(--paper);
+  border-color: #bfcbbf;
+  box-shadow: 0 14px 44px #243e2e24;
+}
+.status,
+.top {
+  background: transparent;
+}
+.top {
+  border: 0;
+  min-height: 48px;
+}
+.top strong {
+  font-size: 16px;
+  font-weight: 790;
+}
+.top .icon,
+.avatarFace {
+  border-radius: 50%;
+}
+.avatarFace {
+  background: #e2ece2;
+  color: #254a3a;
+}
+.view {
+  padding-inline: 22px;
+  scrollbar-color: #bac9ba transparent;
+}
+.title,
+.home5 h1 {
+  font-family: var(--sans);
+  font-size: clamp(29px, 8.25vw, 37px);
+  font-weight: 820;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.view > .title {
+  margin-top: 9px;
+  margin-bottom: 8px;
+}
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+[data-surface='home'] .top {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 22px;
+}
+[data-surface='home'] .top strong {
+  font-size: 21px;
+  letter-spacing: 0.02em;
+}
+[data-surface='home'] .top > span:empty {
+  display: none;
+}
+.dayline6 {
+  font-size: 12px;
+  font-weight: 630;
+  color: #435849;
+  margin-top: 13px;
+}
+[data-surface='home'] .title {
+  margin: 6px 0 19px;
+}
+.heroImage6 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.38;
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #c8d8bd;
+}
+.heroImage6 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 49%;
+}
+.pictureLabel6 {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  background: #fbfbf0;
+  color: #233a2d;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 760;
+}
+.pictureArrow6 {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 13px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fffdf3;
+  color: #253d31;
+}
+.pictureArrow6 .ico {
+  width: 18px;
+  height: 18px;
+}
+.heroCaption6 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0 17px;
+}
+.heroCaption6 h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.028em;
+}
+.heroCaption6 p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.heroCaption6 button {
+  min-height: 44px;
+  background: var(--zest);
+  color: #293c24;
+  border: 0;
+  border-radius: 13px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 780;
+}
+.heroCaption6 button .ico {
+  width: 15px;
+  height: 15px;
+}
+.dinner6 {
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  width: 100%;
+  min-height: 63px;
+  padding: 9px 0;
+}
+.dinner6 strong,
+.dinner6 small {
+  display: block;
+}
+.dinner6 strong {
+  font-size: 13px;
+}
+.dinner6 small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.dinnerIcon6 {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--wash);
+  display: grid;
+  place-items: center;
+  color: var(--jade);
+  flex: none;
+}
+.dinner6 .ico {
+  width: 17px;
+  height: 17px;
+  color: var(--jade);
+}
+.tabs {
+  background: var(--paper);
+  min-height: 61px;
+  gap: 5px;
+  padding-top: 4px;
+}
+.tabs .on > span:first-child,
+.tabs button.on span:first-child {
+  background: transparent;
+}
+.tabs button.on {
+  color: #1b5a43;
+}
+.tabs button.on > span:last-child {
+  font-weight: 850;
+}
+.tabs .capLauncher > span:first-child {
+  width: 47px;
+  height: 47px;
+  border-radius: 50%;
+  background: var(--zest);
+  color: #243b2e;
+}
+.tabs .capLauncher .ico {
+  width: 22px;
+  height: 22px;
+}
+.button,
+.btn {
+  border-radius: 12px;
+}
+.btn:not(.light):not(.ghost):not(.detailActionSecondary) {
+  background: var(--jade);
+}
+.detailActions .detailActionSecondary {
+  color: var(--jade);
+  text-decoration-color: #719083;
+}
+.detailActions .detailActionSecondary:hover {
+  text-decoration-thickness: 2px;
+}
+.cover .over strong {
+  font-family: var(--sans);
+  font-weight: 820;
+  letter-spacing: -0.032em;
+}
+[data-surface='detail'] .cover {
+  aspect-ratio: 1.54;
+}
+[data-surface='recipes'] .search {
+  border: 0;
+  background: #eef1ea;
+}
+[data-surface='recipes'] .grid {
+  gap: 15px 12px;
+}
+.tile {
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+}
+.tile .pic {
+  border-radius: 13px;
+  overflow: hidden;
+}
+.tile .meta {
+  padding: 7px 1px 4px;
+}
+.tile .meta b {
+  font-size: 14px;
+}
+.tile .meta small {
+  font-size: 11px;
+}
+.week {
+  background: none;
+  margin: 10px 0 0;
+  padding: 0;
+  gap: 3px;
+  box-shadow: none;
+  border-radius: 0;
+}
+.week button {
+  border-radius: 12px;
+  background: none;
+  border: 1px solid transparent;
+}
+.week button.sel {
+  background: var(--zest);
+  border-color: transparent;
+  color: #243a2e;
+}
+.week button:not(.sel):hover {
+  border-color: #dae3d9;
+}
+.week button b {
+  font-variant-numeric: tabular-nums;
+}
+.planFrame {
+  margin-top: 16px;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0;
+}
+.slot4 {
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 0;
+  min-height: 70px;
+  margin: 0;
+}
+.slot4 .square {
+  background: var(--wash);
+  color: #345344;
+  font-weight: 740;
+}
+.slot4 .slotTitle {
+  font-size: 15px;
+}
+.slot4 .slotSub {
+  font-size: 12px;
+}
+.slot4 .pill {
+  background: var(--wash);
+  color: #334c3d;
+}
+.card {
+  background: transparent;
+}
+[data-surface='shop'] .card,
+[data-surface='profile'] .card,
+[data-surface='meal'] .card {
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+}
+[data-surface='shop'] .listrow,
+[data-surface='profile'] .listrow,
+[data-surface='meal'] .listrow {
+  padding-inline: 2px;
+}
+[data-surface='shop'] .bar .btn.light {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-surface='shop'] .done small {
+  color: #516353;
+}
+[data-surface='shop'] .toast {
+  bottom: 153px;
+}
+[data-surface='shop']:has(.bar [data-do='copyshop']) .toast {
+  bottom: 208px;
+}
+.stockTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: 3px 0 16px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.stockTabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  padding-inline: 8px;
+}
+.stockTabs button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--jade);
+}
+.stockItem .stockQuantity {
+  font-variant-numeric: tabular-nums;
+  color: var(--jade);
+  text-align: right;
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.stockItem .grow strong {
+  overflow-wrap: anywhere;
+}
+.stockEdit {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--jade);
+  background: transparent;
+}
+.stockEdit .ico {
+  width: 17px;
+  height: 17px;
+}
+.stockEdit:hover {
+  background: var(--wash);
+}
+.stockScope {
+  margin-bottom: 14px;
+}
+.stockCount {
+  margin: 0 0 8px;
+}
+.photoStockHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.photoStockHeader img {
+  width: 80px;
+  aspect-ratio: 1;
+  flex: none;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.photoStockRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(48px, 21%) minmax(46px, 19%) 44px;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+}
+.photoStockRow input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 8px 6px;
+  font-size: 14px;
+}
+.photoStockRow input[type='number'] {
+  appearance: textfield;
+}
+.photoStockRow input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.capOverlay5 {
+  background: #17251d5e;
+}
+.capModal5 {
+  height: min(592px, 77%);
+  background: #eff3e9;
+  color: var(--ink);
+  padding: 8px 12px max(14px, env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+}
+.capGrab5 {
+  background: #a1b1a2;
+}
+.capHead5 {
+  height: 49px;
+}
+.capHead5 strong {
+  font-size: 15px;
+}
+.capClose5,
+.capText5 {
+  color: #23382c;
+}
+.capView5 {
+  background: #26372e;
+  border-radius: 16px;
+}
+.captureControls5 p,
+.capAux5 small {
+  color: #3d5143;
+}
+.capShutter5 {
+  border-color: #2e4d3c;
+}
+.capShutter5 i {
+  background: var(--zest);
+}
+.recBadge5,
+.capStamp5 {
+  background: #1b2e24e9;
+  color: #fafbf0;
+}
+.capActions5 .btn {
+  background: var(--jade) !important;
+  color: #fbfaf1 !important;
+}
+.capPair5 button {
+  background: #fffef8;
+  color: var(--jade);
+  border: 1px solid #c3d2c5;
+}
+.localCap5 {
+  color: #415244;
+}
+.capModal5.capTarget5 {
+  background: #f6f8f0;
+}
+.capTarget5 .capGrab5 {
+  background: #a1b1a2;
+}
+@media (max-width: 390px) {
+  .view {
+    padding-inline: 18px;
+  }
+  [data-surface='home'] .top {
+    padding-inline: 18px;
+  }
+  .heroCaption6 h2 {
+    font-size: 21px;
+  }
+}
+@media (max-height: 670px) {
+  .capModal5 {
+    height: 89%;
+  }
+  .capModal5.capTarget5 {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+.detailTitle6 {
+  font-size: 28px;
+  line-height: 1.28;
+  margin: 13px 0 5px;
+  font-weight: 810;
+  letter-spacing: -0.03em;
+}
+.detailLead6 {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 11px;
+}
+.plainDetail6::after,
+.plainDetail6::before {
+  display: none;
+}
+[data-surface='detail'] .view > .card {
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+}
+[data-surface='detail'] .view > .card .listrow {
+  padding-inline: 1px;
+}
+
+/* 食谱推荐 */
+.recSwitch7 {
+  display: flex;
+  gap: 7px;
+  margin: -5px 0 13px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.recSwitch7 button {
+  min-height: 43px;
+  padding: 0 11px;
+  background: transparent;
+  color: var(--jade);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 730;
+  white-space: nowrap;
+}
+.recSwitch7 button[aria-pressed='true'] {
+  background: var(--zest);
+  border-color: transparent;
+  color: #233a26;
+}
+.recCopy7 {
+  padding: 12px 0 15px;
+}
+.recCopy7 h2 {
+  margin: 0 0 6px;
+  font-size: 23px;
+  line-height: 1.28;
+  letter-spacing: -0.028em;
+}
+.recCopy7 p,
+.recCopy7 small {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.recCopy7 small {
+  display: block;
+  margin-top: 4px;
+  color: #435b4b;
+}
+.recWhy7 {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.recEdit7 {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  background: none;
+  color: var(--jade);
+  font-weight: 760;
+  margin-top: 15px;
+  text-align: left;
+}
+.recEdit7 .ico {
+  width: 16px;
+  height: 16px;
+}
+.editorAid7 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--wash);
+  padding: 10px 11px;
+  border-radius: 12px;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.editorAid7 .ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--jade);
+}
+.editorAid7 div {
+  flex: 1;
+}
+.editorAid7 small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.editorAid7 button,
+.recipeEmpty7 button {
+  min-height: 44px;
+  background: none;
+  color: var(--jade);
+  border: 0;
+  font-size: 12px;
+  font-weight: 780;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recipeEmpty7 {
+  text-align: center;
+  border-block: 1px solid var(--line);
+  margin-top: 16px;
+}
+.recipeEmpty7 strong {
+  font-size: 16px;
+}
+.recipeEmpty7 p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 食谱库与智能排餐 */
+[data-surface='recipes'] .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+[data-surface='recipes'] .top strong {
+  font-size: 25px;
+  letter-spacing: -0.025em;
+}
+[data-surface='recipes'] .view {
+  padding-bottom: 78px;
+}
+.libraryTabs8 {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 6px;
+}
+.libraryTabs8 button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0;
+  color: var(--muted);
+  min-height: 46px;
+  font-weight: 670;
+  font-size: 14px;
+}
+.libraryTabs8 button[aria-pressed='true'] {
+  border-bottom-color: var(--jade);
+  color: var(--ink);
+  font-weight: 800;
+}
+.searchRow8 {
+  display: flex;
+  gap: 6px;
+  margin: 13px 0 16px;
+}
+.searchRow8 label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  align-items: center;
+  border-radius: 11px;
+  background: #eef1ea;
+  padding: 0 10px;
+  color: #536359;
+}
+.searchRow8 input {
+  border: 0;
+  background: none;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: 13px;
+}
+.searchRow8 .ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.searchRow8 button {
+  min-width: 42px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--jade);
+}
+.searchRow8 button[aria-pressed='true'] {
+  background: #e5eddd;
+}
+.libraryEmpty8 {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 37px 14px;
+  margin-top: 17px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  text-align: center;
+  color: #45584b;
+}
+.libraryEmpty8 > .ico {
+  box-sizing: content-box;
+  width: 23px;
+  height: 23px;
+  padding: 11px;
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--jade);
+}
+.libraryEmpty8 strong {
+  font-size: 14px;
+  font-weight: 760;
+}
+.backGroup8 {
+  background: none;
+  border: 0;
+  color: var(--jade);
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 13px;
+  font-weight: 730;
+}
+.backGroup8 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.folderGrid8 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.folder8 {
+  min-width: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.folder8 div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 90px 53px;
+  gap: 2px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #e9eae1;
+}
+.folder8 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.folder8 img:first-child {
+  grid-column: 1/-1;
+}
+.folder8:has(img:only-child) div {
+  grid-template-rows: 145px;
+}
+.folder8 small {
+  color: var(--muted);
+}
+.dock8 {
+  position: relative;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-height: 64px;
+  padding: 5px 10px 4px;
+  border-top: 1px solid var(--line);
+}
+.dock8 button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 2px;
+  min-height: 48px;
+  min-width: 0;
+}
+.dock8 button > span:first-child {
+  width: 36px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.dock8 button .ico {
+  width: 20px;
+  height: 20px;
+}
+.dock8 button.on > span:first-child {
+  background: #e5eddf;
+}
+.dock8 .dockCam8 > span:first-child {
+  background: var(--zest);
+  color: var(--jade);
+}
+.dock8 button span:last-child {
+  font-size: 11px;
+  line-height: 15px;
+}
+.fanCurtain8 {
+  position: absolute;
+  inset: 0 0 60px;
+  z-index: 19;
+  background: #1c2f2325;
+}
+.fabWrap8 {
+  position: absolute;
+  right: 18px;
+  bottom: 85px;
+  z-index: 20;
+}
+.fab8 {
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--jade);
+  color: #fffdf1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 13px #203c3038;
+  padding: 0;
+}
+.fab8 .ico {
+  width: 24px;
+  height: 24px;
+}
+.fanItem8 {
+  --x: 24px;
+  --y: 171px;
+  position: absolute;
+  bottom: var(--y);
+  right: var(--x);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 60px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  transform-origin: center center;
+  animation: fanPop8 0.22s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.fanItem8 span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #fffef9;
+  color: var(--jade);
+  box-shadow: 0 3px 9px #233e3228;
+}
+.fanItem8 .ico {
+  width: 22px;
+  height: 22px;
+}
+.fanItem8 strong {
+  white-space: nowrap;
+  background: #fffef9;
+  font-size: 11px;
+  border-radius: 7px;
+  padding: 3px 7px;
+}
+.fan1 {
+  --x: 98px;
+  --y: 144px;
+  animation-delay: 16ms;
+}
+.fan2 {
+  --x: 158px;
+  --y: 83px;
+  animation-delay: 32ms;
+}
+.fan3 {
+  --x: 175px;
+  --y: 5px;
+  animation-delay: 48ms;
+}
+@keyframes fanPop8 {
+  from {
+    opacity: 0;
+    translate: 55px 48px;
+    scale: 0.65;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+.photoWell8 {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border: 1px dashed #b6c8b9;
+  border-radius: 14px;
+  padding: 25px 14px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  margin-top: 15px;
+}
+.photoWell8 > .ico {
+  width: 30px;
+  height: 30px;
+  color: var(--jade);
+}
+.photoWell8 .btn {
+  max-width: 180px;
+}
+@media (max-width: 340px) {
+  .fanItem8 {
+    min-width: 51px;
+  }
+  .fanItem8 span {
+    width: 47px;
+    height: 47px;
+  }
+  .fan1 {
+    --x: 89px;
+  }
+  .fan2 {
+    --x: 141px;
+  }
+  .fan3 {
+    --x: 158px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fanItem8 {
+    animation: none;
+  }
+}
+
+.folderBlank8 {
+  display: grid;
+  place-items: center;
+  color: #60705e;
+  background: #e9eae1;
+}
+.folderBlank8:first-child {
+  grid-column: 1/-1;
+}
+.folder8:has(.folderBlank8:only-child) div {
+  grid-template-rows: 145px;
+}
+
+/* 餐卡、素材库与视频房间 */
+.cardMedia12 {
+  margin-top: 20px;
+  padding-top: 2px;
+  border-top: 1px solid var(--line);
+}
+.cardMedia12 .section {
+  margin-top: 10px;
+}
+.quiet12 {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 6px 0 13px;
+}
+.foodPhotos12 {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 9px;
+}
+.foodPhoto12 {
+  width: 88px;
+  height: 76px;
+  padding: 0;
+  flex: none;
+  border: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #e8eee5;
+}
+.foodPhoto12 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.roomLink12,
+.shareLine12 {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 8px 0;
+}
+.roomLink12 strong,
+.roomLink12 small {
+  display: block;
+}
+.roomLink12 small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.shareLine12 {
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 740;
+}
+.shareLine12 span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.roomLink12 > .ico,
+.shareLine12 .ico {
+  width: 15px;
+  height: 15px;
+  color: var(--jade);
+  flex: none;
+}
+.roomIntro12 {
+  padding: 8px 0 14px;
+}
+.roomIntro12 > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.roomIntro12 .title {
+  font-size: 28px;
+  margin: 6px 0;
+  text-wrap: balance;
+}
+.roomIntro12 p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.roomPeople12,
+.roomShot12 {
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.roomPeople12 {
+  border-top: 1px solid var(--line);
+}
+.roomPeople12 strong,
+.roomShot12 strong {
+  font-size: 13px;
+}
+.roomPeople12 small,
+.roomShot12 small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.roomPeople12 button,
+.roomShot12 button,
+.roomTabs12 button,
+.demoLine12 button,
+.filmTransport12 button,
+.link12 {
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 0;
+  background: none;
+  color: var(--jade);
+  font-size: 12px;
+  font-weight: 780;
+}
+.roomTabs12 {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.roomTabs12 button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.roomTabs12 button[aria-pressed='true'] {
+  background: var(--zest);
+  border-color: transparent;
+  color: #293b28;
+}
+.roomClip12 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.roomClip12:last-child {
+  border-bottom: 0;
+}
+.roomClip12 label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.clipPlay12 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  min-height: 49px;
+  background: none;
+  border: 0;
+  padding: 4px;
+  min-width: 0;
+}
+.clipPlay12 img {
+  width: 49px;
+  height: 43px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.clipPlay12 strong,
+.clipPlay12 small {
+  display: block;
+}
+.clipPlay12 small {
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 11px;
+}
+.roomEmpty12 {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 28px 8px 16px;
+}
+.roomEmpty12 .ico {
+  width: 25px;
+  height: 25px;
+  color: var(--jade);
+}
+.roomEmpty12 small,
+.demoLine12 small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.demoLine12 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.demoLine12 button {
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-left: 0;
+}
+.roomBar12 {
+  grid-template-columns: 1fr 1fr;
+}
+.filmHead12,
+.filmStep12 {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.filmTiles12 {
+  aspect-ratio: 9/13;
+  max-height: 380px;
+  width: min(100%, 260px);
+  margin: auto;
+  background: #192a21;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.filmTiles12.pair12 {
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+}
+.filmTiles12 > div {
+  min-height: 0;
+  position: relative;
+}
+.filmTiles12 video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.filmTiles12 span {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  background: #18271eda;
+  color: #fff8ed;
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+.filmTransport12 {
+  display: flex;
+  justify-content: space-around;
+  gap: 5px;
+  border-block: 1px solid var(--line);
+}
+
+.samplePhoto12 {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+
+/* 周餐单与素材入口 */
+[data-surface='plan'] .view {
+  padding-bottom: 79px;
+}
+.weekRange13 {
+  padding: 9px 0 4px;
+}
+.weekRange13 h1 {
+  font: 780 16px/1.45 var(--sans);
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+}
+.week.week13 {
+  margin-top: 3px;
+}
+.mealList13 {
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.mealRow13 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 74px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  padding: 12px 0;
+  color: var(--ink);
+}
+.mealRow13.hasMeal13 {
+  min-height: 91px;
+}
+.mealLead13 {
+  width: 41px;
+  height: 41px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--jade);
+  overflow: hidden;
+  flex: none;
+  font-size: 13px;
+  font-weight: 730;
+}
+.mealLead13 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mealCopy13 {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.mealName13 {
+  font-size: 14px;
+  font-weight: 780;
+}
+.mealTitle13 {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hasMeal13 .mealTitle13 {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.mealFacts13 {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mealRight13 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--jade);
+}
+.mealRight13 .pill {
+  white-space: nowrap;
+}
+.mealRight13 .ico {
+  width: 15px;
+  height: 15px;
+}
+.addSnack13 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  right: 18px;
+  bottom: 85px;
+  z-index: 10;
+  min-height: 49px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--jade);
+  color: #fcfbef;
+  font-size: 14px;
+  font-weight: 780;
+  box-shadow: 0 5px 13px #203c302b;
+}
+.addSnack13 .ico {
+  width: 17px;
+  height: 17px;
+}
+.shelfCount13 {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+.toast:has([data-do='openShelf13']) {
+  pointer-events: auto;
+}
+.toast [data-do='openShelf13'] {
+  min-height: 32px;
+}
+
+/* 视频房间动态 */
+.head14 {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 7px 0 12px;
+}
+.head14 > div {
+  min-width: 0;
+}
+.head14 span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.head14 .title {
+  font-size: 24px;
+  line-height: 1.22;
+  margin: 5px 0 0;
+  text-wrap: balance;
+}
+.head14 button,
+.strip14 button,
+.act14 button {
+  background: none;
+  border: 0;
+  color: var(--jade);
+  font-weight: 730;
+  font-size: 12px;
+  min-height: 44px;
+  padding: 4px 2px;
+}
+.head14 > button {
+  flex: none;
+}
+.people14 {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 2px 0 8px;
+}
+.people14 button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--jade);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.people14 button[aria-pressed='true'] {
+  background: var(--zest);
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: 770;
+}
+.strip14 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  min-height: 41px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.strip14 > div {
+  display: flex;
+  gap: 10px;
+}
+.post14 {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 5px;
+}
+.post14 header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.post14 time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.avatar14 {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  background: var(--pale);
+  color: var(--jade);
+  font-size: 11px;
+  font-weight: 720;
+}
+.cover14 {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #242c24;
+}
+.cover14 video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+.play14 {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #16271ddb;
+  color: #faf8ef;
+}
+.play14 svg {
+  width: 19px;
+  height: 19px;
+}
+.caption14 {
+  margin: 8px 0 2px;
+  color: #2d4035;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.act14 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.act14 button {
+  font-size: 11px;
+  padding: 0;
+  color: var(--muted);
+  min-height: 44px;
+}
+.act14 label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 11px;
+  color: var(--jade);
+}
+.input14 input {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid #d5ded1;
+  padding: 9px 10px;
+  min-height: 40px;
+  background: #fffdf6;
+  color: var(--ink);
+  font-size: 13px;
+}
+.sr14 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+[data-surface='film12'] .filmTiles12 {
+  aspect-ratio: 9/16;
+  width: min(100%, 203px);
+  max-height: 362px;
+}
+
+/* 餐单控制 */
+.mealSelectors15 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 16px;
+}
+.mealSelectors15 button {
+  min-height: 44px;
+  min-width: 105px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #dce6da;
+  border-radius: 11px;
+  background: #edf2e9;
+  color: var(--jade);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 730;
+}
+.mealSelectors15 button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mealSelectors15 .ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.mealSelectors15 .ico:last-child {
+  width: 12px;
+  height: 12px;
+  opacity: 0.9;
+  margin-left: auto;
+}
+.mealBar15 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+.mealBar15 .btn {
+  min-width: 0;
+  text-wrap: balance;
+  line-height: 1.3;
+  padding-inline: 7px;
+}
+
+/* 餐单详情、编辑与回看 */
+
+.meal16 {
+  padding-top: 10px;
+}
+[data-surface='mealEdit16'] .top strong,
+[data-surface='mealPick16'] .top strong,
+[data-surface='mealReview16'] .top strong {
+  visibility: hidden;
+}
+.meal16 .title {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+.mealHead16 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  min-height: 27px;
+}
+.mealHead16 time,
+.mealMuted16 {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.meal16 h2 {
+  font-size: 17px;
+  margin: 0;
+  color: var(--ink);
+}
+.mealHead16 time {
+  color: var(--jade);
+  font-weight: 650;
+}
+.mealMeta16 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mealMeta16 .ico,
+.mealText16 .ico {
+  height: 17px;
+  width: 17px;
+  flex: none;
+}
+.mealText16 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--jade);
+  padding: 0 2px;
+  font-weight: 750;
+  font-size: 13px;
+  flex: none;
+}
+.mealBand16 {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 13px 14px;
+  margin-top: 12px;
+  background: var(--card);
+}
+.mealBandHead16 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.mealDish16,
+.reviewLink16 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 0;
+  min-height: 58px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+}
+.mealDish16 + .mealDish16 {
+  border-top: 1px solid var(--line);
+}
+.mealDish16 strong,
+.reviewLink16 strong {
+  font-size: 14px;
+}
+.mealDish16 small,
+.reviewLink16 small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 12px;
+}
+.mealThumb16,
+.reviewTile16 {
+  flex: none;
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--wash);
+  color: var(--jade);
+}
+.mealThumb16 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mealDish16 > .ico,
+.reviewLink16 > .ico {
+  color: var(--jade);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.reviewLink16 {
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #edf2e9;
+}
+.reviewActions16 {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.meal16 .foodPhotos12 {
+  margin-top: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.meal16 .foodPhoto12:only-child {
+  aspect-ratio: 1.25;
+  width: 100%;
+}
+.mealExtra16 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mealExtra16 input {
+  width: 65px;
+  text-align: center;
+}
+.mealExtraToggle {
+  cursor: pointer;
+}
+.mealExtraToggle .ico {
+  width: 14px;
+  height: 14px;
+  transform: rotate(90deg);
+}
+details[open] > .mealExtraToggle .ico {
+  transform: rotate(-90deg);
+}
+.meal16 .reviewEmpty16 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 12px;
+  padding: 15px 12px;
+  margin-top: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.reviewEmpty16 .ico {
+  width: 19px;
+  height: 19px;
+  color: var(--jade);
+  flex: none;
+}
+.meal16 .mealCheck16 {
+  min-height: 48px;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.meal16 .mealCheck16 + .mealCheck16 {
+  border-top: 1px solid var(--line);
+}
+.mealBar16 .btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* 餐单列表 */
+
+[data-surface='plan'] .view {
+  padding-bottom: 20px;
+}
+.planCalendar {
+  padding: 17px 13px 13px;
+  border-radius: 19px;
+  background: linear-gradient(124deg, #214333, #2f5b46);
+  color: #f8f7ec;
+}
+.planCalendar h1 {
+  margin: 0 0 12px 4px;
+  font-size: 23px;
+  font-weight: 730;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.planCalendar .week13 {
+  gap: 4px;
+  margin: 0;
+}
+.planCalendar .week13 button {
+  color: #f8f7ec;
+  min-width: 0;
+  min-height: 53px;
+  border-radius: 10px;
+  background: #fffdf114;
+  padding-inline: 0;
+}
+.planCalendar .week13 button span {
+  color: inherit;
+}
+.planCalendar .week13 button.sel {
+  color: #203b2d;
+  background: var(--zest);
+}
+.planCalendar .week13 button:focus-visible {
+  outline-color: #f8edaf;
+  outline-offset: 1px;
+}
+.planDayHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  margin-top: 6px;
+}
+.planDayHead h2 {
+  font-size: 17px;
+  line-height: 1.3;
+  margin: 0;
+}
+.planSnack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--jade);
+  padding-inline: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 735;
+}
+.planSnack .ico {
+  width: 16px;
+  height: 16px;
+}
+.planDay .mealList13 {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  border: 0;
+}
+.planned17 {
+  display: grid;
+  gap: 7px;
+  padding: 11px 12px 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.planned17Main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.planned17Main .mealCopy13 {
+  min-width: 0;
+}
+.planned17Main .mealLead13 {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  font-size: 16px;
+}
+.planned17 .mealName13 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.planned17 .pill {
+  align-self: start;
+  flex: none;
+  margin: 2px 0 0;
+  white-space: nowrap;
+}
+.planned17Meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--wash);
+  color: var(--muted);
+}
+.planned17Meta span {
+  overflow-wrap: anywhere;
+}
+.planned17Meta b {
+  font-weight: 740;
+  color: var(--jade);
+  margin-right: 6px;
+}
+.planned17Actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  border-top: 1px solid var(--line);
+  padding-top: 3px;
+}
+.planned17Actions button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--jade);
+  font-size: 13px;
+  font-weight: 740;
+}
+.planned17Actions button:last-child {
+  background: var(--wash);
+}
+.planned17Actions .ico {
+  width: 15px;
+  height: 15px;
+}
+.mealCardOpen {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.mealCardOpen:hover {
+  background: var(--wash);
+}
+.mealCardChevron {
+  margin-left: -7px;
+  display: grid;
+  place-items: center;
+  color: var(--jade);
+  flex: none;
+}
+.mealCardChevron .ico {
+  width: 15px;
+  height: 15px;
+  transform: rotate(90deg);
+}
+.mealCardOpen[aria-expanded='true'] .mealCardChevron .ico {
+  transform: rotate(-90deg);
+}
+.mealCardBody {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.mealCardBody .mealMeta16 {
+  margin: 1px 0 4px;
+}
+.mealCardBody .mealMuted16 {
+  overflow-wrap: anywhere;
+}
+.mealCardBody > .btn {
+  margin: 7px 0 4px;
+}
+.planned17Actions .mealLibraryAction {
+  margin-right: auto;
+  padding-inline: 3px;
+  text-align: left;
+}
+.mealLibraryAction small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 550;
+}
+.planned17Actions button.mealCreateAction {
+  background: var(--jade);
+  color: #fff;
+}
+.planned17Actions button.mealCreateAction:hover {
+  background: #173b2c;
+}
+.mealCreationDate {
+  color: var(--muted);
+  font-size: 13px;
+}
+.inviteCodeLabel,
+.mealShareMembersTitle {
+  display: block;
+  margin: 13px 0 7px;
+  font-size: 14px;
+  font-weight: 740;
+}
+.inviteCodeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inviteCodeRow .inviteCode {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 10px;
+  color: var(--ink);
+  font:
+    650 18px ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+}
+.inviteCodeRow .btn {
+  margin-top: 0;
+  min-width: 66px;
+  width: auto;
+}
+.mealCreateOptions {
+  display: grid;
+  gap: 8px;
+}
+.mealCreateOptions button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 64px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--wash);
+  text-align: left;
+}
+.mealCreateOptions button > .ico,
+.mealCreateIcon .ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.mealCreateIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--jade);
+  flex: none;
+}
+.mealCreateOptions small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mealCreation .label textarea {
+  min-height: 66px;
+}
+.mealCreation .mealOnlySwitch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  position: relative;
+  cursor: pointer;
+  font-size: 14px;
+}
+.mealOnlySwitch input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  border: 1px solid #a3b2a4;
+  border-radius: 20px;
+  background: var(--wash);
+  margin: 0;
+  cursor: inherit;
+}
+.mealOnlySwitch input:checked {
+  background: var(--jade);
+  border-color: var(--jade);
+}
+.mealOnlySwitch span {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  right: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #a3b2a4;
+  pointer-events: none;
+}
+.mealOnlySwitch input:checked + span {
+  right: 4px;
+  border-color: #fff;
+}
+.mealPhotoSample {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+[data-surface='mealSmartCreate'] .top strong,
+[data-surface='mealPhotoCreate'] .top strong {
+  visibility: hidden;
+}
+
+/* 通用配色与交互状态 */
+
+:root {
+  --paper: #f8f7ef;
+  --bg: var(--paper);
+  --card: #fffef8;
+  --line: #dce3d7;
+  --wash: #edf1e7;
+  --pale: #e5eee0;
+  --jade: #234e3b;
+  --zest: #e5eba4;
+}
+body {
+  background: #e8ede3;
+}
+@media (min-width: 781px) {
+  .phone {
+    box-shadow: 0 18px 48px #263f3026;
+  }
+}
+.tabs,
+.bar {
+  background: var(--card);
+}
+.tabs button.on > span:first-child {
+  background: var(--pale);
+}
+.sheet {
+  background: var(--card);
+  padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+}
+.sheet:has(.access12) .card {
+  background: var(--wash);
+  border-color: transparent;
+}
+.buddyListRow {
+  position: relative;
+}
+.buddyListRow + .buddyListRow {
+  border-top: 1px solid var(--line);
+}
+.buddyListRow .grow {
+  overflow-wrap: anywhere;
+}
+.buddyListRow .pill {
+  flex: none;
+}
+.buddyListRow:has(.buddyBind) .listrow > .ico:last-child {
+  flex: none;
+  margin-inline-start: 43px;
+}
+.buddyBind {
+  position: absolute;
+  inset-inline-end: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 46px;
+  min-height: 44px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--jade);
+  font-size: 12px;
+  font-weight: 750;
+}
+.buddyBind span {
+  display: block;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+}
+.buddyBind:hover span,
+.buddyBind:focus-visible span {
+  border-color: var(--jade);
+}
+.buddyBarActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.inviteCodeRow + .quiet12 {
+  margin-top: 10px;
+}
+.buddyInviteForm .label {
+  margin-bottom: 5px;
+}
+.buddyInviteForm > .quiet12 {
+  margin: 14px 0 4px;
+}
+.buddyCodeError {
+  color: #8a3529;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.buddyCodeError:empty {
+  margin: 0;
+}
+.buddyInviteExamples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.buddyInviteExamples small {
+  display: block;
+  margin-top: 4px;
+}
+.rail nav button:hover,
+.planSnack:hover,
+.planned17Actions button:hover,
+.mealText16:hover {
+  background: var(--pale);
+}
+
+/* 食谱新建、编辑与详情 */
+[data-surface='draft'],
+[data-surface='recipeInfo'],
+[data-surface='detail'] {
+  --recipe-text: #22211e;
+  --recipe-muted: #63615b;
+  --recipe-border: #e6e4dd;
+  --recipe-paper: #fff;
+  --recipe-base: #f7f6f0;
+  --recipe-cover: #eee8df;
+  --recipe-gutter: 16px;
+  color: var(--recipe-text);
+  background: var(--recipe-base);
+}
+[data-surface='draft'] .status,
+[data-surface='recipeInfo'] .status {
+  background: var(--recipe-paper);
+}
+[data-surface='detail'] .status {
+  background: var(--recipe-cover);
+}
+[data-surface='draft'] .top,
+[data-surface='recipeInfo'] .top,
+[data-surface='detail'] .top {
+  display: flex;
+  justify-content: space-between;
+  height: 83px;
+  padding: 18px var(--recipe-gutter) 9px;
+}
+[data-surface='draft'] .top,
+[data-surface='recipeInfo'] .top {
+  background: var(--recipe-paper);
+  border-bottom: 7px solid var(--recipe-base);
+}
+[data-surface='recipeInfo'] .top {
+  height: 92px;
+}
+[data-surface='detail'] .top {
+  background: var(--recipe-cover);
+}
+[data-surface='draft'] .view,
+[data-surface='recipeInfo'] .view,
+[data-surface='detail'] .view {
+  padding: 0;
+  scrollbar-color: #a9a59b transparent;
+}
+.recipePill,
+.recipeHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d8d5ce;
+  border-radius: 999px;
+  background: var(--recipe-paper);
+  color: var(--recipe-text);
+  min-height: 44px;
+  padding: 0 13px;
+}
+.recipePill:disabled {
+  opacity: 1;
+  color: #77766d;
+}
+.top .recipePill,
+.recipeHeaderActions {
+  font-size: 16px;
+  font-weight: 700;
+}
+.recipePill .ico,
+.recipeHeaderActions .ico {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.recipeRound {
+  width: 45px;
+  padding: 0;
+}
+.recipeHeaderActions {
+  padding: 0 2px 0 4px;
+  gap: 0;
+  background: #fffefa;
+}
+.recipeHeaderActions button {
+  min-width: 40px;
+  min-height: 42px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-weight: inherit;
+}
+.recipeHeaderActions button:last-child {
+  display: grid;
+  place-items: center;
+}
+.recipeEditor {
+  background: var(--recipe-base);
+}
+.recipeTitleField,
+.recipeEditorPhotos,
+.recipeFields,
+.recipeEditorSection {
+  background: var(--recipe-paper);
+}
+.recipeTitleField {
+  border-bottom: 1px solid var(--recipe-border);
+}
+.recipeTitleField input {
+  width: 100%;
+  min-height: 47px;
+  padding: 10px var(--recipe-gutter);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--recipe-text);
+  font: 500 21px/1.3 var(--serif);
+}
+.recipeTitleField input:focus-visible {
+  outline-offset: -3px;
+}
+.recipeEditorPhotos {
+  padding: 15px var(--recipe-gutter) 15px;
+  border-bottom: 1px solid var(--recipe-border);
+}
+.recipeEditorPhotos h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.recipePhotoStrip {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 1px;
+}
+.recipeAddPhoto,
+.recipePhotoThumb {
+  width: min(128px, 48%);
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px solid #d8d5ce;
+  border-radius: 18px;
+}
+.recipeAddPhoto {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px;
+  color: var(--recipe-text);
+  background: var(--recipe-paper);
+}
+.recipeAddPhoto .ico {
+  width: 25px;
+  height: 25px;
+  margin-bottom: 4px;
+}
+.recipeAddPhoto strong,
+.recipeAddPhoto small {
+  font-size: 12px;
+}
+.recipeAddPhoto small {
+  color: var(--recipe-muted);
+}
+.recipePhotoThumb {
+  position: relative;
+  overflow: hidden;
+}
+.recipePhotoThumb img,
+.recipeCoverImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.recipePhotoThumb button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fffffff0;
+  color: var(--recipe-text);
+}
+.recipeFields button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 22px;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-bottom: 1px solid var(--recipe-border);
+  padding: 8px var(--recipe-gutter);
+  background: transparent;
+  color: var(--recipe-text);
+  font-size: 15px;
+}
+.recipeFields button:first-child {
+  min-height: 57px;
+}
+.recipeFieldValue {
+  text-align: right;
+  color: var(--recipe-muted);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.recipeFields .ico {
+  width: 17px;
+  height: 17px;
+  justify-self: end;
+  color: var(--recipe-muted);
+}
+.recipeInfo .recipeFields button:first-child {
+  min-height: 50px;
+}
+.recipeInfoSources {
+  border-top: 7px solid var(--recipe-base);
+  background: var(--recipe-paper);
+}
+.recipeInfoSources h2 {
+  margin: 0;
+  padding: 16px var(--recipe-gutter) 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.recipeInfoSources input {
+  display: block;
+  width: 100%;
+  min-height: 47px;
+  padding: 8px var(--recipe-gutter);
+  border: 0;
+  border-bottom: 1px solid var(--recipe-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--recipe-text);
+  font-size: 15px;
+}
+.recipeInfoSources input::placeholder {
+  color: var(--recipe-muted);
+}
+.recipeInfoSources input:focus-visible {
+  outline-offset: -3px;
+}
+.recipeEditorSection {
+  border-top: 7px solid var(--recipe-base);
+  padding: 16px var(--recipe-gutter) 9px;
+}
+.recipeEditorSection h2,
+.recipeDetailSection h2 {
+  margin: 0 0 8px;
+  color: var(--recipe-text);
+  font: 600 21px/1.35 var(--serif);
+}
+.recipeAddRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--recipe-muted);
+  font-size: 14px;
+}
+.recipeAddRow .ico,
+.recipeRemove .ico {
+  width: 16px;
+  height: 16px;
+}
+.recipeOptimizeFab {
+  position: absolute;
+  right: 16px;
+  bottom: max(23px, calc(env(safe-area-inset-bottom) + 16px));
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jade);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 12px #203b2033;
+}
+.recipeOptimizeFab .ico {
+  width: 18px;
+  height: 18px;
+}
+.recipeIngredientEdit,
+.recipeStepEdit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(46px, 18%) minmax(48px, 19%) 44px;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+}
+.recipeStepEdit {
+  grid-template-columns: 20px minmax(0, 1fr) 44px;
+  align-items: start;
+}
+.recipeStepEdit > span {
+  padding-top: 11px;
+  color: var(--recipe-muted);
+  text-align: center;
+}
+.recipeIngredientEdit input,
+.recipeStepEdit textarea,
+.recipeJournal textarea {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--recipe-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--recipe-text);
+  padding: 9px 8px;
+  font-size: 14px;
+}
+.recipeIngredientEdit input {
+  min-height: 42px;
+}
+.recipeIngredientEdit input[type='number'] {
+  appearance: textfield;
+}
+.recipeIngredientEdit input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.recipeStepEdit textarea {
+  resize: vertical;
+}
+.recipeRemove {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--recipe-muted);
+}
+.recipeDetail {
+  background: var(--recipe-cover);
+}
+.recipeDetailCover {
+  position: relative;
+  height: 174px;
+}
+.recipeDetailCover button {
+  position: absolute;
+  right: var(--recipe-gutter);
+  bottom: 18px;
+  width: 48px;
+  height: 48px;
+}
+.recipeDetailPaper {
+  padding-bottom: 72px;
+  position: relative;
+  margin-top: -7px;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: var(--recipe-paper);
+}
+.recipeIdentity {
+  padding: 30px var(--recipe-gutter) 23px;
+  text-align: center;
+}
+.recipeIdentity h1 {
+  margin: 0 0 17px;
+  overflow-wrap: anywhere;
+  font: 500 28px/1.25 var(--serif);
+}
+.recipeFolder {
+  font-size: 14px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.recipeQuickActions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 19px 0 0;
+}
+.recipeQuickActions button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 70px;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--recipe-muted);
+  font-size: 12px;
+}
+.recipeQuickActions button span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--recipe-cover);
+  color: var(--recipe-text);
+}
+.recipeQuickActions button:disabled span {
+  background: var(--recipe-base);
+}
+.recipeQuickActions button[aria-pressed='true'] span {
+  background: var(--pale);
+  color: var(--jade);
+}
+.recipeJournalSection,
+.recipeDetailSection {
+  padding: 23px var(--recipe-gutter);
+  border-top: 1px solid var(--recipe-border);
+}
+.recipeJournal {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--recipe-base);
+}
+.recipeFullButton {
+  width: 100%;
+  font-size: 15px;
+  padding: 4px 12px;
+}
+.recipeJournal .recipeFullButton {
+  background: transparent;
+}
+.recipeJournal .recipeFullButton[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--jade);
+}
+.recipeStars {
+  display: flex;
+}
+.recipeStars button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 29px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #d7d2c6;
+}
+.recipeStars .ico {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.recipeStars .rated {
+  color: #8b5e26;
+}
+.recipeJournal textarea {
+  min-height: 45px;
+  resize: none;
+}
+.recipeDetailSection h2 {
+  margin-bottom: 12px;
+  font-size: 23px;
+}
+.recipeDetailSection h3 {
+  font-size: 15px;
+}
+.recipeDetailSection p,
+.recipeDetailSection li {
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.recipeDetailSection ul {
+  list-style: none;
+  padding: 0;
+}
+.recipeDetailSection li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--recipe-border);
+}
+.recipeDetailSection ul li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.recipeDetailSection ul li span:last-child {
+  color: var(--recipe-muted);
+  text-align: right;
+}
+.recipeSourceLinks a {
+  color: var(--jade);
+}
+[data-surface='draft'] .toast,
+[data-surface='detail'] .toast {
+  z-index: 30;
+}

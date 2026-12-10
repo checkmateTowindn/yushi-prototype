@@ -1,0 +1,38 @@
+<!doctype html>
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f7ef" />
+    <title>玉食 · 手机交互原型</title>
+    <link rel="stylesheet" href="./yushi-prototype/styles.css" />
+  </head>
+  <body>
+    <div class="stage">
+      <aside class="rail">
+        <span class="overline">交互原型</span>
+        <h1>玉食</h1>
+        <p>示例素材和餐单数据保存在本地。</p>
+        <nav id="rail" aria-label="快速跳页"></nav>
+        <button class="faint" data-do="reset">重置演示数据</button>
+      </aside>
+      <main id="phone" class="phone" aria-label="玉食手机原型"></main>
+    </div>
+    <input id="photo" type="file" accept="image/*" hidden />
+    <input id="zphoto" type="file" accept="image/*" hidden />
+    <input type="file" id="v3media" accept="image/*,video/*" hidden />
+    <input id="capFiles5" type="file" accept="image/*,video/*" hidden />
+
+    <script defer src="./yushi-prototype/demo-media.js"></script>
+    <script defer src="./yushi-prototype/film-embed.js"></script>
+    <script defer src="./yushi-prototype/buddies.js"></script>
+    <script defer src="./yushi-prototype/app-core.js"></script>
+    <script defer src="./yushi-prototype/recipes-and-capture.js"></script>
+    <script defer src="./yushi-prototype/recipe-pages.js"></script>
+    <script defer src="./yushi-prototype/meal-media.js"></script>
+    <script defer src="./yushi-prototype/meal-plan.js"></script>
+    <script defer src="./yushi-prototype/meal-create.js"></script>
+    <script defer src="./yushi-prototype/stock-pages.js"></script>
+  </body>
+</html>

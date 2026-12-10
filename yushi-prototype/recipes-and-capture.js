@@ -1043,9 +1043,34 @@ function updateLibrary8() {
     skinRecipes5();
   }
 }
+function drawTodaysRecipe8(previousId) {
+  const saved = db.recipes.filter((recipe) => recipe.saved);
+  const pool = saved.length
+    ? saved
+    : db.recipes.filter((recipe) => recipe.source === '演示餐单');
+  const choices = pool.length > 1 ? pool.filter((recipe) => recipe.id !== previousId) : pool;
+  const recipe = choices[Math.floor(Math.random() * choices.length)];
+  if (!recipe) return sheet('今天吃什么', note('还没有可以抽取的食谱。'));
+
+  const photo = recipePhoto5(recipe.id) || recipePhoto5(recipe.exampleBase);
+  const detail = [saved.length ? '' : '示例食谱', recipe.time > 0 ? recipe.time + ' 分钟' : '']
+    .filter(Boolean)
+    .join(' · ');
+  sheet(
+    '今天吃什么',
+    `<div class="todayRecipe8" role="status">
+      ${photo ? `<img src="${E(photo)}" alt="">` : ''}
+      <div><strong>${E(recipe.name)}</strong>${detail ? `<small>${E(detail)}</small>` : ''}</div>
+    </div>` +
+      btn('查看食谱', 'detail:' + E(recipe.id)) +
+      (pool.length > 1 ? btn('再抽一次', 'drawTodaysRecipe8:' + E(recipe.id), 'light') : ''),
+  );
+  if (previousId) $('.sheet [data-do^="drawTodaysRecipe8:"]')?.focus();
+}
+
 function showRecipes8() {
   const t = $('.top');
-  t.innerHTML = '<strong>食谱</strong>';
+  t.innerHTML = `<strong>食谱</strong><button type="button" class="todayRecipeButton8" data-do="drawTodaysRecipe8" aria-haspopup="dialog">${svg('mix')}今天吃什么</button>`;
   $('.view').innerHTML =
     '<div class="libraryTabs8" aria-label="食谱浏览方式"><button data-do="bookView8:boxes" aria-pressed="' +
     (bookView8 === 'boxes') +
@@ -1259,6 +1284,9 @@ render = function (keep = false) {
 handle = function (a, v) {
   if (a === 'tab' || a === 'jump') fan8 = false;
   switch (a) {
+    case 'drawTodaysRecipe8':
+      if (page === 'recipes') return drawTodaysRecipe8(v);
+      return;
     case 'fan8':
       if (page === 'recipes') {
         fan8 = !fan8;

@@ -2312,6 +2312,47 @@ body {
   font-size: 25px;
   letter-spacing: -0.025em;
 }
+.todayRecipeButton8 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--jade);
+  font-size: 13px;
+  font-weight: 750;
+}
+.todayRecipeButton8 .ico {
+  width: 17px;
+  height: 17px;
+}
+.todayRecipe8 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--wash);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.todayRecipe8 img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.todayRecipe8 strong {
+  font-size: 18px;
+}
+.todayRecipe8 small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
 [data-surface='recipes'] .view {
   padding-bottom: 78px;
 }

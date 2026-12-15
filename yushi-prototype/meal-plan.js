@@ -146,7 +146,7 @@ function listFood16(p, editable) {
     })),
     ...p.extra.map((name, i) => ({ i, name })),
   ];
-  if (!rows.length) return '<p class="mealMuted16">还没安排菜</p>';
+  if (!rows.length) return '<p class="mealMuted16">还没有菜</p>';
   return rows
     .map((x) => {
       const left =
@@ -178,8 +178,7 @@ function listFood16(p, editable) {
     })
     .join('');
 }
-function beginMealEdit16(creating = false) {
-  const p = meal();
+function beginMealEdit16(creating = false, p = meal()) {
   if (p.done) return;
   const people = p.people.length ? p.people.slice() : ['我'];
   draft16 = {
@@ -206,7 +205,7 @@ function mealCardBody(p, mealKey) {
     <div>${listFood16(p, false)}</div>
     ${p.requirements ? `<p class="mealMuted16"><strong>搭配要求</strong> ${E(p.requirements)}</p>` : ''}
     ${p.note ? `<p class="mealMuted16"><strong>备注</strong> ${E(p.note)}</p>` : ''}
-    ${missing ? `<div class="miniShop4"><span>还缺 ${missing} 样食材</span>${textAct16('去清单', 'mealCardShopping:' + mealKey)}</div>` : ''}
+    ${missing ? `<div class="miniShop4"><span>还缺 ${missing} 样食材</span>${textAct16('去待购', 'mealCardShopping:' + mealKey)}</div>` : ''}
     ${
       p.done
         ? typeof p.done === 'string'
@@ -221,6 +220,7 @@ function showEditor16() {
   $('.view').innerHTML =
     '<article class="meal16">' +
     mealTitle16(dateLabel12(draft16.k), draft16.creating ? '手动创建' : '编辑餐单') +
+    tableNameField(p) +
     '<section class="mealBand16" style="margin-top:16px"><h2>谁吃</h2>' +
     db.members
       .map(
@@ -320,7 +320,7 @@ function showReview16() {
       '</span><span class="grow"><strong>' +
       (n ? '查看和合并视频' : '打开视频资源') +
       '</strong><small>' +
-      (n ? n + ' 段视频 · ' + (r.members.length ? '多人拍摄' : '单人拍摄') : '支持单人或多人补拍') +
+      (n ? n + ' 段视频 · ' + (r.members.length ? '多人拍摄' : '单人拍摄') : '') +
       '</small></span>' +
       svg('next') +
       '</button>') +
@@ -363,7 +363,13 @@ render = function (keep = false) {
   if (page === 'mealEdit16') showEditor16();
   if (page === 'mealPick16') showPick16();
   if (page === 'mealReview16') showReview16();
-  if (page === 'cook') $('.bar [data-do="v3FromMeal"]')?.remove();
+  if (page === 'cook') {
+    const action = $('.bar [data-do="v3FromMeal"]');
+    if (action) {
+      action.innerHTML = vid5 + ' 拍一段';
+      action.dataset.do = 'stepVideo';
+    }
+  }
   if (page === 'finish') {
     $('.view').innerHTML =
       '<article class="meal16">' + mealTitle16(dateLabel12(key()), '这餐做好了？') + '</article>';
@@ -372,14 +378,6 @@ render = function (keep = false) {
 };
 handle = function (a, v) {
   switch (a) {
-    case 'rec': {
-      const m = db.records.find((x) => x.id === v);
-      if (m?.planKey) {
-        const [d, s] = m.planKey.split('-');
-        return showSlot4(s, +d);
-      }
-      break;
-    }
     case 'addPhoto16':
       if (page === 'mealReview16') return openRoomCapture12('photo', reviewKey16, 2);
       return;
@@ -463,20 +461,9 @@ handle = function (a, v) {
         return toast(creating ? '餐单已创建' : '餐单已保存');
       }
       return;
-    case 'finish16':
-      if (page === 'finish' && titleMeal(meal())) {
-        finishNote = meal().note || '';
-        preFinish16(false);
-        const planIndex = stack.findLastIndex(([route]) => route === 'plan');
-        stack.length = Math.max(planIndex, 0);
-        page = tab = 'plan';
-        showSlot4(slot, day);
-        return toast('已标记完成');
-      }
-      return;
     case 'capOpenSaved':
       if (savedTarget5) {
-        const [d, s] = savedTarget5.split('-');
+        const [d, s] = splitKey(savedTarget5);
         showSlot4(s, +d);
         reviewKey16 = key();
         return set('mealReview16');
@@ -554,12 +541,12 @@ function seePlan17() {
       ${filled ? `<div class="mealCardBody" id="meal-card-body-${mealKey}"${expanded ? '' : ' hidden'}>${expanded ? mealCardBody(p, mealKey) : ''}</div>` : ''}
     </article>`;
   });
-  const days = dates.map(
+  const days = weekMap(
     (
       date,
       index,
     ) => `<button type="button" data-do="day:${index}" aria-pressed="${day === index}" class="${day === index ? 'sel' : ''}">
-    <span>周${dows[index]}</span><b>${date}</b>
+    <span>周${dows[((index % 7) + 7) % 7]}</span><b>${date}</b>
   </button>`,
   );
   view.innerHTML = `
@@ -569,7 +556,7 @@ function seePlan17() {
     </section>
     <section class="planDay" aria-labelledby="planDayHeading">
       <header class="planDayHead">
-        <h2 id="planDayHeading">周${dows[day]}的餐单</h2>
+        <h2 id="planDayHeading">周${dows[((day % 7) + 7) % 7]}的餐单</h2>
         <button type="button" class="planSnack" data-do="${showSnack ? 'slot:加餐' : 'createMeal:' + key(day, '加餐')}" aria-label="给所选日期添加加餐">${svg('plus')}加餐</button>
       </header>
       <div class="mealList13">${rows.join('')}</div>
@@ -594,7 +581,7 @@ handle = function (a, v) {
   ) {
     const p = db.plans[v];
     if (!p || p.done || !titleMeal(p)) return;
-    slot = v.split('-')[1];
+    slot = splitKey(v)[1];
     return prevHandle17(a === 'mealCardCook' ? 'startcook' : 'shopping');
   }
   if (a === 'editFromList17') {

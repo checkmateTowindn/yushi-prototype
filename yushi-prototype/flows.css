@@ -1,0 +1,232 @@
+.phone .formDaily {
+  display: grid;
+  gap: 12px;
+  margin-block: 14px;
+}
+.formDaily input:not([type='checkbox'], [type='radio']),
+.formDaily select,
+.formDaily textarea,
+.sheet .roleSelect {
+  font: inherit;
+  font-size: 14px;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 13px;
+  color: var(--ink);
+}
+.formDaily textarea {
+  min-height: 90px;
+}
+.formDaily details summary {
+  font-weight: 650;
+  font-size: 14px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.formDaily .dline > * {
+  flex: 1;
+  min-width: 0;
+}
+.formDaily .pill {
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.formDaily h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.sheet .roleSelect {
+  width: auto;
+  padding: 7px;
+}
+.diary {
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.diary h1 {
+  font-size: 25px;
+  line-height: 1.4;
+  margin: 12px 0;
+}
+.diary p {
+  font-size: 14px;
+  color: var(--mut);
+}
+.diary .dline {
+  margin: 14px 0;
+}
+.clipReview,
+.snapshot {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 15px;
+}
+.liveFeed {
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  flex: 1;
+  border-radius: 16px;
+}
+.liveButtons {
+  padding: 14px;
+}
+.shootStep {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+.shootStep svg {
+  width: 19px;
+}
+[hidden] {
+  display: none !important;
+}
+.visitorPage {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px;
+  min-height: 100dvh;
+  background: var(--bg);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.visitorPage form {
+  display: grid;
+  gap: 8px;
+}
+.visitorPage .listrow {
+  min-height: 44px;
+}
+.phone.signedOut > :not(.overlay, #toast),
+.signedOut .sheet [data-do='close'] {
+  display: none;
+}
+.signedOut .overlay {
+  background: var(--bg);
+}
+.signedOut .sheet {
+  height: 100%;
+  padding-top: 22%;
+}
+.daily .dline .dicon {
+  width: 28px;
+}
+.phone .sheet a.btn {
+  text-decoration: none;
+  text-align: center;
+  display: block;
+}
+.dmeal .dline {
+  flex-wrap: wrap;
+}
+.sheet .dline {
+  flex-wrap: wrap;
+}
+.sheet .dline .btn {
+  white-space: nowrap;
+}
+input[type='checkbox'] {
+  accent-color: var(--green);
+}
+.phone .sheet .listrow .grow {
+  overflow-wrap: anywhere;
+}
+.phone .sheet > h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .phone .daily > .dline {
+    gap: 3px;
+  }
+  .daily .dline .dicon {
+    width: 24px;
+  }
+}
+.cookPage h1 {
+  font-size: 25px;
+  letter-spacing: -0.6px;
+  margin: 6px 0;
+}
+.cookPage .dline {
+  flex-wrap: wrap;
+  color: var(--green);
+  font-size: 14px;
+}
+.cookPage .progress {
+  margin: 10px 0 16px;
+  height: 5px;
+}
+.cookDish {
+  width: 100%;
+  height: clamp(130px, 26dvh, 224px);
+  object-fit: cover;
+  border-radius: 20px;
+}
+.stepBody {
+  padding: 18px 4px 8px;
+}
+.stepBody b {
+  font-size: 14px;
+  color: var(--green);
+}
+.stepBody p {
+  font-size: 20px;
+  line-height: 1.58;
+  margin: 8px 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cookPage + .card {
+  margin-top: 12px;
+}
+.phone[data-scene='cook'] .bar {
+  grid-template-columns: 1fr;
+  border: 0;
+}
+.phone[data-scene='cook'] .shootStep {
+  background: #e5eee3;
+  color: #1f5735;
+}
+.phone[data-scene='cook'] .shootStep .ico {
+  stroke-width: 2;
+}
+.phone[data-scene='detail'] .recipeIdentity + .dline {
+  margin: 5px 0;
+}
+.formDaily .pill input {
+  margin-right: 6px;
+}
+.phone .sheet .formDaily {
+  margin-block: 12px;
+}
+.phone .sheet .dline .dtext {
+  min-height: 40px;
+}
+.phone .sheet .btn {
+  overflow-wrap: anywhere;
+}
+.phone .capModes button {
+  min-height: 40px;
+}
+.phone .liveFeed {
+  max-height: 60dvh;
+}
+.phone .captureControls5 .capAux5 {
+  min-height: 48px;
+}
+.phone .stockItem[hidden] {
+  display: none !important;
+}
+.phone .formDaily details {
+  padding: 4px;
+  background: transparent;
+}

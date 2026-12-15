@@ -26,9 +26,11 @@ function commitMealPlan(k, plan, recipes = [], photo = null) {
   const photos = photo ? store12().photos : null;
   const savedPhotos = photos?.[k];
   db.recipes = [...db.recipes, ...recipes.filter((r) => plan.ids.includes(r.id))];
+  const previousSharing = joinDefaultTable(k, plan);
   db.plans[k] = plan;
   if (photo) photos[k] = [...(savedPhotos || []), photo];
   if (persist()) return true;
+  previousSharing?.();
   db.recipes = savedRecipes;
   if (savedPlan) db.plans[k] = savedPlan;
   else delete db.plans[k];
@@ -41,12 +43,18 @@ function commitMealPlan(k, plan, recipes = [], photo = null) {
 }
 
 function openMealCreation(k) {
-  const [d, s] = k.split('-');
-  if (!dates[+d] || !slots.includes(s) || db.plans[k]?.done || titleMeal(db.plans[k] || p0()))
+  const [d, s] = splitKey(k);
+  if (
+    !Number.isInteger(+d) ||
+    !slots.includes(s) ||
+    db.plans[k]?.done ||
+    titleMeal(db.plans[k] || p0())
+  )
     return;
   sheet(
     '创建餐单',
     `<p class="mealCreationDate">${E(dateLabel12(k))}</p>
+    ${tableChoice(k)}
     <div class="mealCreateOptions">${mealCreationModes
       .map(
         ([
@@ -65,16 +73,22 @@ function openMealCreation(k) {
 
 function startMealCreation(value) {
   const [mode, k] = value.split('|');
-  const [d, s] = k.split('-');
-  if (!dates[+d] || !slots.includes(s) || db.plans[k]?.done || titleMeal(db.plans[k] || p0()))
+  const [d, s] = splitKey(k);
+  if (
+    !Number.isInteger(+d) ||
+    !slots.includes(s) ||
+    db.plans[k]?.done ||
+    titleMeal(db.plans[k] || p0())
+  )
     return;
   day = +d;
   slot = s;
-  if (mode === 'manual') return beginMealEdit16(true);
-  const p = db.plans[k] || p0();
+  const p = db.plans[k] || planForTable(k, readTableChoice(k));
+  if (mode === 'manual') return beginMealEdit16(true, p);
   mealCreation = {
     k,
     mode,
+    tableGuests: p.tableGuests,
     people: [...p.people],
     serves: p.serves,
     style: mealStyles[0],
@@ -93,6 +107,7 @@ function smartMealMarkup(session) {
   const result = session.suggestions;
   $('.view').innerHTML = `<article class="meal16 mealCreation">
     ${mealTitle16(dateLabel12(session.k), '智能创建')}
+    ${tableNameField(session)}
     <section class="mealBand16"><h2>用餐人</h2>
       ${db.members
         .map(
@@ -227,6 +242,8 @@ function saveSmartMeal(session) {
     ...(db.plans[session.k] || p0()),
     ids: [...selected.filter((r) => r.saved).map((r) => r.id), ...suggested.map((r) => r.id)],
     extra: [],
+    mealName: session.mealName,
+    tableGuests: session.tableGuests,
     serves: session.serves,
     people: session.people,
     requirements: [session.style, session.requirements].filter(Boolean).join(' · '),
@@ -248,7 +265,7 @@ function saveSmartMeal(session) {
 
 function mealInviteCodeMarkup(k, code) {
   if (!code) return btn('生成邀请码', 'generateMealInviteCode:' + k);
-  return inviteCodeField('mealInviteCode', code);
+  return inviteCodeField('mealInviteCode', code) + textAct16('撤销邀请码', 'revokeCode:' + k);
 }
 
 function shareMeal(k) {
@@ -297,7 +314,7 @@ function generateMealInviteCode(k) {
   $('#mealInviteCode').focus();
 }
 
-function saveMealInvitation(k) {
+function saveMealInvitation(k, roles = {}, cook = '我') {
   const resources = store12();
   const existingRoom = resources.rooms[k];
   const previousMembers = existingRoom?.members;
@@ -306,9 +323,17 @@ function saveMealInvitation(k) {
     document.querySelectorAll('.mealInviteMember:checked'),
     (input) => input.value,
   );
+  const oldPermissions = db.permissions?.[k],
+    p = db.plans[k],
+    oldCook = p?.cook;
+  if (!p) return;
+  (db.permissions ??= {})[k] = roles;
+  p.cook = cook;
   resources.shared[k] = members;
   if (members.length || existingRoom) newRoom12(k).members = [...members];
   if (!persist()) {
+    db.permissions[k] = oldPermissions;
+    p.cook = oldCook;
     if (previousShare) resources.shared[k] = previousShare;
     else delete resources.shared[k];
     if (existingRoom) existingRoom.members = previousMembers;
@@ -322,6 +347,7 @@ function saveMealInvitation(k) {
 function showPhotoMealCreation(session) {
   $('.view').innerHTML = `<article class="meal16 mealCreation">
     ${mealTitle16(dateLabel12(session.k), '图片创建')}
+    ${tableNameField(session)}
     <section class="mealBand16">
       ${session.photo ? `<img class="mealPhotoSample" src="${E(session.photo.url || plate5)}" alt="这顿饭的照片">` : ''}
       ${
@@ -335,6 +361,11 @@ function showPhotoMealCreation(session) {
       </div>
     </section>
   </article>`;
+  if (session.photo && !session.recognizing)
+    $('.reviewActions16')?.insertAdjacentHTML(
+      'beforebegin',
+      '<label class="listrow"><input class="ck" type="checkbox" id="photoDone">已经吃过，记入回忆</label>',
+    );
   mealBar16(session.photo && !session.recognizing ? '创建餐单' : '', 'savePhotoMeal');
 }
 
@@ -443,24 +474,33 @@ async function confirmMealPhoto(capture) {
   session.recognizing = true;
   session.photoStatus = '正在识别照片…';
   render(true);
-  const results = await identifyMealPhoto(photo).catch(() => []);
+  const allowed = canUseAI('菜品识别', true);
+  const results = allowed ? await identifyMealPhoto(photo).catch(() => []) : [];
   if (mealCreation !== session || session.photo !== photo || page !== 'mealPhotoCreate') return;
   session.recognizing = false;
+  if (results.length) chargeAI('菜品识别');
   session.foods = results.join('\n');
   session.photoStatus = results.length
     ? '请核对识别结果，可增删菜名。'
-    : '这张照片没有识别到菜名，请手动填写。';
+    : allowed
+      ? '没有识别到菜名，可直接补记。'
+      : '体验已用完，可手动填写。';
   render(true);
 }
 
 async function savePhotoMeal(session) {
   if (!session.photo || session.recognizing || session.saving) return;
   const foods = splitMealNames($('#mealPhotoFoods').value);
-  if (!foods.length) return toast('至少确认一道菜');
+  const eaten = $('#photoDone')?.checked;
+  if (!foods.length && !eaten) return toast('请填菜名，或勾选已吃过');
   const photo = session.photo;
   const records = foods.map((name) => db.recipes.find((r) => r.saved && r.name === name));
   const plan = {
     ...(db.plans[session.k] || p0()),
+    mealName: session.mealName,
+    tableGuests: session.tableGuests,
+    people: session.people,
+    serves: session.serves,
     ids: records.filter(Boolean).map((r) => r.id),
     extra: foods.filter((_, i) => !records[i]),
   };
@@ -469,7 +509,23 @@ async function savePhotoMeal(session) {
   try {
     const asset = await prepareLocalAsset12('photo', photo);
     if (mealCreation !== session || page !== 'mealPhotoCreate') return releaseLocalAsset12(asset);
+    if (eaten) {
+      const record = {
+        id: next12(),
+        planKey: session.k,
+        ids: plan.ids,
+        extra: plan.extra,
+        name: foods.join('、') || '餐照',
+        time: dateLabel12(session.k),
+        people: plan.people,
+        serves: plan.serves,
+        kind: '在家做',
+      };
+      plan.done = record.id;
+      db.records.unshift(record);
+    }
     if (!commitMealPlan(session.k, plan, [], asset)) {
+      if (eaten) db.records.shift();
       await releaseLocalAsset12(asset);
       return;
     }

@@ -274,20 +274,18 @@ function paintCap5() {
         label(
           '日期',
           '<select id="capDay5">' +
-            dates
-              .map(
-                (d, i) =>
-                  '<option value="' +
-                  i +
-                  '" ' +
-                  (i === day ? 'selected' : '') +
-                  '>12 月 ' +
-                  d +
-                  ' 日 · 周' +
-                  dows[i] +
-                  '</option>',
-              )
-              .join('') +
+            weekMap(
+              (d, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (i === day ? 'selected' : '') +
+                '>' +
+                dayText(i) +
+                ' · 周' +
+                dows[((i % 7) + 7) % 7] +
+                '</option>',
+            ).join('') +
             '</select>',
         ) +
         label('餐次', '<select id="capSlot5">' + options(slots, slot) + '</select>') +
@@ -412,10 +410,10 @@ function saveCapture5(k) {
     });
   const t = $('#toast');
   if (t) {
-    const [d, s] = k.split('-');
+    const [d, s] = splitKey(k);
     t.innerHTML =
       '<span>已存到 12 月 ' +
-      dates[+d] +
+      calendarDate(d).getDate() +
       ' 日 ' +
       s +
       '</span>' +
@@ -470,7 +468,7 @@ handle = function (a, v) {
       return saveCapture5(targetKey5());
     case 'capOpenSaved':
       if (savedTarget5) {
-        const [d, s] = savedTarget5.split('-');
+        const [d, s] = splitKey(savedTarget5);
         return showSlot4(s, +d);
       }
       return;
@@ -834,20 +832,18 @@ handle = function (a, v) {
         label(
           '哪天',
           '<select id="pd7">' +
-            dates
-              .map(
-                (d, i) =>
-                  '<option value="' +
-                  i +
-                  '" ' +
-                  (day === i ? 'selected' : '') +
-                  '>12 月 ' +
-                  d +
-                  ' 日 · 周' +
-                  dows[i] +
-                  '</option>',
-              )
-              .join('') +
+            weekMap(
+              (d, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (day === i ? 'selected' : '') +
+                '>' +
+                dayText(i) +
+                ' · 周' +
+                dows[((i % 7) + 7) % 7] +
+                '</option>',
+            ).join('') +
             '</select>',
         ) +
           label('哪一餐', '<select id="ps7">' + options(slots, slot) + '</select>') +
@@ -857,7 +853,7 @@ handle = function (a, v) {
       const c = focusRec7,
         d = +$('#pd7').value,
         s = $('#ps7').value;
-      if (!c || !slots.includes(s) || !Number.isInteger(d) || !dates[d]) return;
+      if (!c || !slots.includes(s) || !Number.isInteger(d) || !Number.isInteger(+d)) return;
       const k = key(d, s),
         p = db.plans[k] || p0();
       if (p.done) return toast('这餐已经做完，请另选一餐');
@@ -963,8 +959,8 @@ function libraryItems8() {
   const rs = db.recipes.filter(
     (x) =>
       x.saved &&
-      (!bookFilter8 || (x.cat || '未分类') === bookFilter8) &&
-      (!query || x.name.includes(query)),
+      (!bookFilter8 || foldersOf(x).includes(bookFilter8)) &&
+      (!query || x.name.includes(query) || x.tags?.some((t) => t.includes(query))),
   );
   const browseAll = bookView8 === 'all' && !bookFilter8 && !query && !bookSort8;
   return (browseAll ? rankRecipesByStock(rs) : rs).sort(
@@ -991,12 +987,12 @@ function libraryBody8() {
     );
   }
   if (bookView8 === 'boxes' && !bookFilter8) {
-    const groups = [...new Set(rs.map((r) => r.cat || '未分类'))];
+    const groups = [...new Set(rs.flatMap(foldersOf))];
     return (
       '<div class="folderGrid8">' +
       groups
         .map((c, i) => {
-          const subset = rs.filter((r) => (r.cat || '未分类') === c);
+          const subset = rs.filter((r) => foldersOf(r).includes(c));
           return (
             '<button class="folder8" data-do="bookGroup8:' +
             i +
@@ -1045,9 +1041,7 @@ function updateLibrary8() {
 }
 function drawTodaysRecipe8(previousId) {
   const saved = db.recipes.filter((recipe) => recipe.saved);
-  const pool = saved.length
-    ? saved
-    : db.recipes.filter((recipe) => recipe.source === '演示餐单');
+  const pool = saved.length ? saved : db.recipes.filter((recipe) => recipe.source === '演示餐单');
   const choices = pool.length > 1 ? pool.filter((recipe) => recipe.id !== previousId) : pool;
   const recipe = choices[Math.floor(Math.random() * choices.length)];
   if (!recipe) return sheet('今天吃什么', note('还没有可以抽取的食谱。'));
@@ -1062,7 +1056,8 @@ function drawTodaysRecipe8(previousId) {
       ${photo ? `<img src="${E(photo)}" alt="">` : ''}
       <div><strong>${E(recipe.name)}</strong>${detail ? `<small>${E(detail)}</small>` : ''}</div>
     </div>` +
-      btn('查看食谱', 'detail:' + E(recipe.id)) +
+      btn('就吃它', 'chooseDish:' + E(recipe.id)) +
+      btn('查看食谱', 'detail:' + E(recipe.id), 'light') +
       (pool.length > 1 ? btn('再抽一次', 'drawTodaysRecipe8:' + E(recipe.id), 'light') : ''),
   );
   if (previousId) $('.sheet [data-do^="drawTodaysRecipe8:"]')?.focus();
@@ -1257,7 +1252,7 @@ function mealAiMake8(p = meal(), pending = []) {
     dishes,
     extra,
     missing,
-    caption: '12 月 ' + dates[day] + ' 日 · ' + slot + ' · ' + p.serves + ' 人份',
+    caption: dayText(day) + ' · ' + slot + ' · ' + p.serves + ' 人份',
   };
   set('mealAI8');
 }
@@ -1305,7 +1300,7 @@ handle = function (a, v) {
       query = '';
       return render();
     case 'bookGroup8':
-      bookFilter8 = [...new Set(libraryItems8().map((r) => r.cat || '未分类'))][+v] || null;
+      bookFilter8 = [...new Set(libraryItems8().flatMap(foldersOf))][+v] || null;
       return render();
     case 'view8':
       bookList8 = !bookList8;

@@ -18,7 +18,7 @@ function buddyPreference(member) {
 function buddyIdentityDetail(member) {
   const account = buddyAccount(member);
   return [
-    account ? '已绑定' : '手动添加',
+    account ? buddyRhythmLabel(member) : '手动添加',
     account?.sharedPreference === null ? '对方已隐藏偏好' : '',
     buddyPreference(member),
   ]
@@ -27,7 +27,7 @@ function buddyIdentityDetail(member) {
 }
 
 function buddyListRow(member, index) {
-  const editAction = 'member:' + index;
+  const editAction = (buddyAccount(member) ? 'buddySettings:' : 'member:') + index;
   if (member.name === '我')
     return `<div class="buddyListRow">${row('我的口味', member.pref, 'me', editAction)}</div>`;
   const name = dinerDisplayName(member.name);
@@ -38,7 +38,7 @@ function buddyListRow(member, index) {
   ]
     .filter(Boolean)
     .join(' · ');
-  const edit = row(name, detail, 'me', editAction, member.defaultShare ? pill('默认共享') : '');
+  const edit = row(name, detail, 'me', editAction, member.defaultShare ? pill('共享预选') : '');
   return `<div class="buddyListRow">${edit}${
     member.accountId
       ? ''
@@ -107,15 +107,22 @@ function openBuddyEditor(target) {
           )
         : '') +
       (self
-        ? `<label class="listrow"><input id="shareOwnPreference" class="ck" type="checkbox"${member.sharePreference ? ' checked' : ''}><span>向已绑定的搭子共享我的偏好</span></label>`
-        : `<label class="listrow"><input id="memberDefaultShare" class="ck" type="checkbox"${member?.defaultShare ? ' checked' : ''}><span>默认共享餐单</span></label>`) +
-      btn('保存', 'savemember:' + target),
+        ? buddyPreferenceAudience()
+        : account
+          ? `<label class="listrow"><input id="memberDefaultShare" class="ck" type="checkbox"${member.defaultShare ? ' checked' : ''}><span>共享餐单时默认选中</span></label>`
+          : '') +
+      btn('保存', 'savemember:' + target) +
+      (account ? btn('返回搭子详情', 'buddySettings:' + target, 'ghost') : ''),
   );
 }
 
-function writeBuddy(target, member) {
+function writeBuddy(target, member, audience) {
   const previous = db.members;
-  db.members = [...previous];
+  db.members = previous.map((other, i) =>
+    audience && buddyAccount(other)
+      ? { ...other, grants: { ...other.grants, preference: audience.has(i) } }
+      : other,
+  );
   if (target === 'manual' || target === 'new') db.members.push(member);
   else db.members[+target] = member;
   if (!persist()) {
@@ -136,19 +143,26 @@ function saveBuddyEditor(target) {
   const pref = $('#mp').value.trim();
   const member =
     name === '我'
-      ? { ...current, pref, sharePreference: $('#shareOwnPreference').checked }
+      ? { ...current, pref, sharePreference: false }
       : {
           ...current,
           name,
           alias: $('#memberAlias').value.trim(),
           pref,
           prefSource: $('#buddyPrefSource')?.value ?? current?.prefSource ?? 'local',
-          defaultShare: $('#memberDefaultShare').checked,
+          defaultShare: $('#memberDefaultShare')?.checked ?? false,
         };
-  writeBuddy(target, member);
+  const audience =
+    name === '我'
+      ? new Set([...document.querySelectorAll('.buddyAudience:checked')].map((x) => +x.value))
+      : undefined;
+  if (writeBuddy(target, member, audience) && buddyAccount(member)) buddySettings(+target);
 }
 
+// 在新建搭子和关联手动档案之间切换时保留已勾的餐次。
+let inviteRhythm = null;
 function openBuddyInvite(value) {
+  inviteRhythm = null;
   const [target, previousCode = ''] = value.split('|');
   sheet(
     target === 'new' ? '填写邀请码' : '绑定' + dinerDisplayName(db.members[+target].name),
@@ -210,6 +224,7 @@ function showBuddyInvite(code, target) {
       card(
         row(account.nickname, shared === null ? '对方已隐藏偏好' : '共享偏好 · ' + shared, 'me'),
       ) +
+        buddyRhythmFields(inviteRhythm) +
         btn('添加为新搭子', 'confirmBuddyInvite:new|' + code) +
         (hasManualBuddies ? btn('绑定到已有搭子', 'chooseBuddyLink:' + code, 'light') : '') +
         btn('重新填写邀请码', 'buddyInvite:new|' + code, 'ghost'),
@@ -229,11 +244,14 @@ function showBuddyInvite(code, target) {
         <label class="listrow"><input type="radio" class="ck" name="buddySync" value="local"${local ? ' checked' : ''}><span class="grow"><strong>保留我记录的偏好</strong><small>${E(local || '还没有记录')}</small></span></label>
         <label class="listrow"><input type="radio" class="ck" name="buddySync" value="account"${local ? '' : ' checked'}><span class="grow"><strong>使用对方共享的偏好</strong><small>${E(shared)}</small></span></label>
       </div>`) +
+      buddyRhythmFields(inviteRhythm) +
       btn('确认绑定', 'confirmBuddyInvite:' + target + '|' + code),
   );
 }
 
 function chooseBuddyLink(code) {
+  inviteRhythm = readBuddyRhythm();
+  if (inviteRhythm === undefined) return;
   sheet(
     '选择要绑定的搭子',
     card(
@@ -265,6 +283,22 @@ function confirmBuddyInvite(value) {
     account.sharedPreference !== null && requestedSource === 'account' ? 'account' : 'local';
   const next = member ?? { name: 'buddy-' + crypto.randomUUID(), pref: '', defaultShare: false };
   const alias = member?.alias || (member && member.name !== account.nickname ? member.name : '');
-  if (writeBuddy(target, { ...next, alias, accountId: account.id, prefSource }))
-    toast(target === 'new' ? '已添加搭子' : '已绑定搭子账号');
+  const rhythm = readBuddyRhythm();
+  if (rhythm === undefined) return;
+  const together = rhythm ? { confirmed: false, pending: rhythm } : null;
+  if (
+    writeBuddy(target, {
+      ...next,
+      alias,
+      accountId: account.id,
+      prefSource,
+      together,
+      grants: { preference: false },
+    })
+  ) {
+    announce('已绑定 · ' + account.nickname, 'go:prefs');
+    const index = db.members.findIndex((m) => m.accountId === account.id);
+    if (rhythm) buddyRequest(index);
+    else buddySettings(index);
+  }
 }

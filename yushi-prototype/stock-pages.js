@@ -17,10 +17,10 @@ function pantryInventory() {
     const group = category && category !== '手边' ? category : pantryCategory(name);
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(`<div class="listrow stockItem">
-      <span class="grow"><strong>${E(name)}</strong></span>
-      <span class="stockQuantity">${E(quantity)} ${E(unit)}</span>
+      <span class="grow"><strong>${E(name)}</strong><small>${E([db.pantry[index][4]?.place, db.pantry[index][4]?.expiry].filter(Boolean).join(' · '))}</small></span>
+      <span class="stockQuantity">${quantity ? E(quantity) + ' ' + E(unit) : '有库存'}</span>
       <button type="button" class="stockEdit" data-do="panedit:${index}" aria-label="编辑${E(name)}">${icon8.manual}</button>
-      <button type="button" class="stockEdit" data-do="pandel:${index}" aria-label="移除${E(name)}">${cross5}</button>
+      <button type="button" class="dtext" data-do="consume:${index}">已消耗</button>
     </div>`);
   });
   if (!groups.size) return empty('冰箱里还没有食材');
@@ -38,6 +38,7 @@ async function openPhotoStock() {
   const capture = capture5;
   if (capture?.view !== 'review' || capture.media?.kind !== 'photo' || capture.scope12) return;
   const photo = capture.media;
+  const allowed = canUseAI('食材识别', true);
   const draft = {
     capture,
     target: 'pantry',
@@ -50,7 +51,16 @@ async function openPhotoStock() {
   photoStockDraft = draft;
   dismiss5(false);
   set('stockPhoto');
-  if (photo.sample) return;
+  if (!allowed) {
+    draft.rows = [{ name: '', quantity: '', unit: '' }];
+    draft.status = '体验已用完，可手动录入';
+    render();
+    return;
+  }
+  if (photo.sample) {
+    chargeAI('食材识别');
+    return;
+  }
 
   let candidates = [];
   try {
@@ -73,6 +83,7 @@ async function openPhotoStock() {
     $('#photoStockStatus').textContent = draft.status;
     return;
   }
+  chargeAI('食材识别');
   draft.rows = candidates;
   render(true);
 }

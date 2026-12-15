@@ -217,6 +217,7 @@ function saveRecipeDraft() {
     steps: data.steps.map((step) => step.trim()).filter(Boolean),
     saved: true,
   };
+  if (editingId) archiveRecipe(get(editingId));
   db.recipes = editingId
     ? previous.map((item) => (item.id === editingId ? recipe : item))
     : [recipe, ...previous];

@@ -1,0 +1,655 @@
+/* 日常版 */
+:root {
+  --base: #e8eee7;
+  --ink: #202e27;
+  --mut: #6d786e;
+  --green: #236348;
+  --forest: #1e533c;
+  --mint: #e1f1e6;
+  --line: #e7ebe4;
+  --bg: #f7f8f3;
+  --white: #fff;
+  --serif: inherit;
+}
+body {
+  background:
+    radial-gradient(#a3b6a339 1px, transparent 1.2px) center/18px 18px,
+    linear-gradient(135deg, #f1f2e9, #e3eee7);
+}
+body .stage {
+  display: grid;
+  grid-template-columns: min(410px, 100%);
+  padding: 12px;
+  gap: 0;
+  justify-items: center;
+}
+.stage .phone {
+  width: 100%;
+  height: min(860px, 100dvh - 24px);
+  min-height: 0;
+  border: 5px solid #fff;
+  border-radius: 42px;
+  box-shadow:
+    0 18px 60px #244d3524,
+    0 0 0 1px #22452d15;
+}
+.phone .view {
+  scrollbar-width: none;
+}
+.phone button {
+  transition:
+    transform 0.14s,
+    background-color 0.14s;
+}
+.phone button:active {
+  transform: scale(0.97);
+}
+.phone .btn {
+  border-radius: 15px;
+}
+.phone .card,
+.phone .mealBand16 {
+  border: 0;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 2px 8px #1a362107;
+}
+.phone .sheet {
+  border-radius: 26px 26px 0 0;
+  padding-inline: 20px;
+  background: var(--bg);
+  scrollbar-width: none;
+}
+.sheet .mealCreateOptions small,
+.sheet .mealCreationDate,
+.expanded .mealCardBody > .btn,
+.expanded > .btn {
+  display: none;
+}
+.phone .tabs {
+  border: 0;
+  box-shadow: 0 -2px 18px #16352706;
+  background: white;
+  padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+}
+.phone .dock8 button > span:first-child {
+  background: none;
+}
+.phone .dock8 button.on {
+  color: var(--green);
+  font-weight: 800;
+}
+.phone .dock8 .dockCam8 > span:first-child {
+  background: var(--green);
+  color: white;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  margin-top: -14px;
+  box-shadow: 0 0 0 5px white;
+}
+.phone .dock8 button span:last-child {
+  font-size: 11px;
+}
+.phone:is([data-scene='plan'], [data-scene='profile']) .top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px;
+  height: 52px;
+}
+.phone:is([data-scene='plan'], [data-scene='recipes']) .top strong {
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+#phone[data-scene='plan'] .view {
+  padding: 0 17px 20px;
+}
+.daily,
+.dmeal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+.daily {
+  gap: 12px;
+}
+.dline,
+.dicon,
+.dtext,
+.mealname,
+.collapsed,
+.space,
+.done,
+.solid,
+.identity,
+.vipline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dline {
+  min-width: 0;
+  min-height: 30px;
+}
+.dline h2 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.daily > .dline:first-child h2 {
+  font-size: 16px;
+}
+.dline i,
+.top i,
+.vipline i {
+  flex: 1;
+}
+.dicon,
+.dtext,
+.mealname,
+.collapsed,
+.space,
+.solid,
+.invite,
+.days button,
+.dishcover,
+.identity,
+.vipline,
+.dcounts button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  text-align: left;
+}
+.dicon {
+  width: 34px;
+  height: 36px;
+  justify-content: center;
+  position: relative;
+}
+.dot:after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fc7552;
+  right: 5px;
+  top: 5px;
+}
+.space {
+  background: #e7eee4;
+  padding: 6px 9px 6px 11px;
+  border-radius: 30px;
+  color: #435c48;
+  font-size: 12px;
+  margin-left: 5px;
+  gap: 3px;
+  font-weight: 600;
+}
+.space .ico,
+.invite .ico {
+  width: 14px;
+  height: 14px;
+}
+.dtext {
+  color: var(--green);
+  font-size: 13px;
+  gap: 4px;
+  min-height: 32px;
+  font-weight: 650;
+}
+.dtext .ico,
+.dicon .ico {
+  width: 20px;
+  height: 20px;
+}
+.daily > .dline .dtext {
+  font-size: 13px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: -5px 0 2px;
+}
+.days button {
+  position: relative;
+  border-radius: 18px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  height: 62px;
+  gap: 3px;
+  font-size: 12px;
+  color: #717a70;
+}
+.days b {
+  font-size: 17px;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+}
+.days button.chosen {
+  color: white;
+  background: var(--green);
+  box-shadow: 0 4px 9px #32664920;
+}
+.days button.chosen b {
+  color: white;
+}
+.days .hasplan:after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: #ee9f52;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2px);
+}
+.days .chosen:after {
+  background: #ffe891;
+}
+.invite,
+.menuHero {
+  position: relative;
+  background: linear-gradient(110deg, #ffedbf, #ffe2a1);
+  overflow: hidden;
+  border-radius: 20px;
+  color: #51391c;
+  padding: 0 17px;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.pair {
+  display: block;
+  width: 148px;
+  max-width: 46%;
+  margin: auto;
+}
+.invite .pair,
+.menuHero .pair {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+}
+.invite strong,
+.menuHero b {
+  font-size: 17px;
+  font-weight: 800;
+}
+.invite span {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 2px;
+}
+.dmeal {
+  background: white;
+  box-shadow: 0 3px 14px #18392008;
+  border-radius: 22px;
+  padding: 11px 14px 13px;
+}
+.dmeal .dline {
+  gap: 15px;
+}
+.mealname,
+.collapsed {
+  font-size: 16px;
+  gap: 8px;
+  overflow: hidden;
+}
+.mealname small {
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 500;
+}
+.sunmark {
+  display: grid;
+  place-items: center;
+  color: #d68621;
+}
+.sunmark .ico {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+}
+.mealname .sunmark {
+  color: var(--green);
+}
+.dishcover {
+  height: clamp(120px, 18dvh, 164px);
+  position: relative;
+  border-radius: 15px;
+  overflow: hidden;
+  color: white;
+  background: var(--mint);
+}
+.dishcover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dishcover strong {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 38px 14px 13px;
+  background: linear-gradient(transparent, #0c170ed9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  max-height: 100%;
+  overflow: auto;
+}
+.dishcover .ico {
+  flex: none;
+  width: 17px;
+}
+.expandedCover .ico {
+  transform: rotate(180deg);
+}
+.dishcover.plain {
+  height: 70px;
+  color: var(--green);
+}
+.plain strong {
+  background: none;
+  inset: 0;
+  padding: 10px;
+}
+.solid {
+  padding: 10px 17px;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 24px;
+  background: var(--green);
+}
+.collapsed {
+  height: 36px;
+  width: 100%;
+}
+.summary {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--mut);
+  margin-left: 6px;
+}
+.collapsed > .ico {
+  width: 14px;
+  color: #7a887a;
+}
+.done,
+.new {
+  color: var(--green);
+  font-weight: 650;
+  font-size: 12px;
+}
+.done {
+  color: #73816f;
+  font-weight: 500;
+}
+.dcounts {
+  display: flex;
+  justify-content: space-around;
+  margin: 24px 0;
+}
+.dcounts button {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--mut);
+}
+.dcounts b {
+  color: var(--ink);
+  font-size: 22px;
+}
+.identity {
+  width: 100%;
+  font-size: 24px;
+}
+.identity .pair {
+  width: 87px;
+  height: 68px;
+  border-radius: 45%;
+  margin: 0 8px 0 0;
+  background: #ffedbf;
+}
+.vipline {
+  width: 100%;
+  background: #234f3b;
+  color: #ffe5ad;
+  padding: 17px;
+  border-radius: 18px;
+  margin-bottom: 14px;
+  font-weight: bold;
+}
+[data-scene='profile'] .card {
+  margin-bottom: 14px;
+}
+.menuItem > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 48px;
+  background: var(--mint);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.menuItem img {
+  width: 100%;
+  height: 48px;
+  object-fit: cover;
+}
+.sheet .dline {
+  margin: 10px 0;
+}
+.sheet .dline :is(input, select, .btn) {
+  min-width: 0;
+  flex: 1;
+}
+.sheet .dline b {
+  font-size: 14px;
+}
+.receipt,
+.vacant {
+  text-align: center;
+  padding: 20px;
+  overflow-wrap: anywhere;
+  background: white;
+  border-radius: 16px;
+}
+.receipt {
+  border-block: 2px dashed #dfd7bd;
+  color: var(--green);
+}
+.receipt div {
+  font-size: 32px;
+  color: #fc7450;
+}
+@media (max-width: 520px) {
+  body .stage {
+    padding: 0;
+    display: block;
+  }
+  .stage .phone {
+    height: 100dvh;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .status {
+    display: none;
+  }
+  .phone .top {
+    margin-top: env(safe-area-inset-top);
+  }
+}
+@media (max-height: 805px) {
+  .daily {
+    gap: 8px;
+  }
+  .days button {
+    height: 52px;
+  }
+  .invite {
+    min-height: 68px;
+  }
+  .invite .pair {
+    width: 128px;
+  }
+  .dmeal {
+    gap: 7px;
+    padding: 7px 12px 9px;
+  }
+  .dishcover {
+    height: clamp(98px, 16dvh, 130px);
+  }
+}
+@media (max-width: 360px) {
+  .dmeal .dline {
+    gap: 6px;
+  }
+  .dtext {
+    font-size: 12px;
+  }
+  .solid {
+    padding: 9px 12px;
+  }
+  .invite strong {
+    font-size: 15px;
+  }
+  .days {
+    gap: 3px;
+  }
+}
+.phone[data-scene='shop'] .top {
+  display: flex;
+  gap: 5px;
+  padding: 0 18px;
+  font-size: 26px;
+}
+.phone[data-scene='shop'] .listrow {
+  padding-inline: 13px;
+}
+.phone[data-scene='shop'] .stockTabs {
+  background: #e8ede4;
+  border: 0;
+}
+.sheet > input,
+.sheet > textarea,
+.sheet .dline select,
+.sheet .dline input {
+  display: block;
+  width: 100%;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #e4e8df;
+  border-radius: 13px;
+  padding: 12px;
+  font-size: 14px;
+  min-height: 46px;
+}
+.sheet > input,
+.sheet > textarea {
+  margin-top: 10px;
+}
+.sheet > textarea {
+  min-height: 120px;
+}
+.sheet > h2 {
+  font-size: 19px;
+  font-weight: 750;
+}
+.sheet .menuHero {
+  margin-bottom: 12px;
+}
+.sheet .menuItem {
+  padding-inline: 10px;
+}
+.sheet .menuItem strong {
+  overflow-wrap: anywhere;
+}
+.dline .btn {
+  margin: 0;
+}
+.sheet:has(#later:checked) .dline:has(#when) {
+  display: none;
+}
+.filmTiles12.pair12.sidePair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+}
+.filmTiles12 > div {
+  min-width: 0;
+}
+.guest .phone > :not(.overlay, #toast) {
+  display: none;
+}
+.guest .overlay {
+  background: var(--bg);
+  align-items: stretch;
+}
+.guest .phone .sheet {
+  max-height: 100%;
+  border-radius: 0;
+  padding-top: 28px;
+}
+.guest .sheet .handle,
+.guest .sheet [data-do='close'] {
+  display: none;
+}
+.phone .sheet .receipt {
+  margin: 12px 0;
+}
+.phone .sheet .receipt h2 {
+  margin-block: 14px;
+  font-weight: 750;
+}
+.phone[data-scene='mealReview16'] .reviewLink16 small:empty {
+  display: none;
+}
+.capModes {
+  text-align: center;
+  padding: 8px;
+}
+.capModes button {
+  font-size: 14px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  color: #435449;
+}
+.capModes button.picked {
+  background: #d8e8db;
+  color: #164d31;
+  font-weight: 700;
+}
+.videoMode .capShutter5 i {
+  background: #fa624b;
+}
+.captureControls5 .capShutter5 {
+  grid-column: 2;
+}
+[data-scene='room12'] .dline {
+  font-size: 14px;
+  margin-block: 10px;
+}

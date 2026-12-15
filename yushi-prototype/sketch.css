@@ -1,0 +1,755 @@
+/* 玉食 · 厨房手帐。正文、用量、输入和计时读数保留系统字。 */
+:root {
+  --paper: #fff9ea;
+  --bg: var(--paper);
+  --card: #fffef6;
+  --white: var(--card);
+  --ink: #3b3028;
+  --mut: #736657;
+  --muted: var(--mut);
+  --forest: #334c3d;
+  --jade: #355e47;
+  --green: var(--jade);
+  --mint: #e4ecd5;
+  --pale: var(--mint);
+  --warm: #ffe6b0;
+  --wash: #f6efdb;
+  --line: #dfd3b9;
+  --red: #aa432a;
+  --tomato: #bf4c2e;
+  --zest: #ffcf69;
+  --nib: #594638;
+  --pen: 'YushiPen', 'Kaiti SC', 'KaiTi', var(--sans);
+  --serif: var(--pen);
+  --paper-edge: 14px 20px 13px 17px / 18px 12px 17px 12px;
+  --button-edge: 17px 13px 18px 12px / 15px 18px 13px 17px;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.71' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .21 0 0 0 0 .09 0 0 0 .21 -.083'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+body {
+  background:
+    var(--grain),
+    linear-gradient(90deg, #788d6017 50%, transparent 50%) 0 0 / 48px 48px,
+    linear-gradient(#788d6017 50%, transparent 50%) 0 0 / 48px 48px,
+    #f1eedf;
+}
+.stage .phone,
+.visitorPage {
+  background: var(--grain), var(--paper);
+  --recipe-text: var(--ink);
+  --recipe-muted: var(--mut);
+  --recipe-border: var(--line);
+  --recipe-paper: var(--card);
+  --recipe-base: var(--paper);
+  --recipe-cover: var(--paper);
+}
+@media (min-width: 521px) {
+  .stage .phone {
+    border: 5px solid #fffef2;
+    outline: 1.5px solid #846c4e;
+    box-shadow:
+      2px 4px 0 #bca381,
+      0 18px 46px #55371425;
+  }
+}
+.phone .top strong,
+.phone .title,
+.phone .section h2,
+.phone .dline h2,
+.phone .sheet h2,
+.phone .capHead5 strong,
+.visitorPage h2,
+.phone :is(.diary, .cookPage, .recipeIdentity) h1,
+.phone .recipeEditor h2,
+.phone .recipeDetailSection h2,
+.menuHero > b,
+.invite strong,
+.identity strong {
+  font-family: var(--pen);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+}
+.phone .top strong,
+.phone .section h2,
+.phone .capHead5 strong,
+.phone .recipeEditor h2,
+.phone .recipeDetailSection h2 {
+  font-size: 21px;
+}
+.phone .sheet h2,
+.phone .sheet > h2 {
+  font-size: 24px;
+}
+.phone:is([data-scene='plan'], [data-scene='shop'], [data-scene='recipes']) .top {
+  height: 59px;
+  padding-inline: 18px;
+}
+.phone:is([data-scene='plan'], [data-scene='shop'], [data-scene='recipes']) .top strong {
+  background: var(--pen-swipe) center 96% / 100% 15px no-repeat;
+  padding: 0 3px 3px;
+  font: 400 33px/1.15 var(--pen);
+  transform: rotate(-3deg);
+  letter-spacing: 0.03em;
+}
+.phone .space {
+  background: var(--grain), var(--mint);
+  border: 1px solid #879574;
+  color: var(--forest);
+  border-radius: 22px 19px 20px 16px / 17px 20px 16px 19px;
+  margin-left: 3px;
+  font-size: 12px;
+}
+.top .dicon .ico {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.9;
+}
+.top [data-do='orders'] .ico {
+  fill: #ffae93;
+  transform: rotate(-10deg);
+}
+.top [data-do='messages'] .ico {
+  fill: #ffdb7e;
+  transform: rotate(7deg);
+}
+.phone .dot:after {
+  background: var(--tomato);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+.phone .card,
+.phone .mealBand16,
+.dmeal,
+.visitorPage form,
+.phone .receipt,
+.phone .libraryEmpty8 {
+  border: 1.35px solid #aa9676;
+  background: var(--grain), var(--card);
+  border-radius: var(--paper-edge);
+  box-shadow: 1.5px 2px 0 #6d481820;
+}
+.phone .listrow + .listrow,
+.visitorPage .listrow + .listrow {
+  border-block-start: 1px dashed var(--line);
+}
+.phone .bar,
+.phone .tabs {
+  background:
+    var(--pen-rule) top center / 104% 7px no-repeat,
+    var(--grain),
+    var(--card);
+  border-top: 0;
+  box-shadow: none;
+}
+.phone .indicator {
+  background: var(--ink);
+}
+.phone .btn:not(.light, .ghost, .detailActionSecondary),
+.phone .solid,
+.visitorPage .btn,
+.phone .fab8,
+.phone .recipeOptimizeFab {
+  background: var(--grain), var(--jade);
+  color: #fffef1;
+  border: 1.5px solid #34362a;
+  box-shadow: 1px 2px 0 #353727;
+  border-radius: var(--button-edge);
+}
+.phone .btn.light,
+.phone .searchRow8 button,
+.phone .recipePill,
+.phone .recipeHeaderActions,
+.phone .chips button {
+  border: 1px solid #a69778;
+  border-radius: var(--button-edge);
+}
+.phone .btn:active,
+.phone .solid:active,
+.phone .fab8:active {
+  box-shadow: none;
+}
+.phone .fab8 {
+  border-radius: 47% 54% 50% 46%;
+  box-shadow: 2px 3px 0 #423a25;
+  background: var(--grain), var(--zest);
+  color: var(--ink);
+}
+.phone .fab8 .ico {
+  stroke-width: 2.5;
+}
+.phone .overlay,
+.capOverlay5 {
+  background: #352d2273;
+}
+.phone .sheet,
+.phone .capModal5 {
+  background: var(--grain), var(--paper);
+  border-top: 1.5px solid var(--nib);
+  border-radius: 28px 25px 0 0 / 25px 30px 0 0;
+}
+.phone .handle,
+.phone .capGrab5 {
+  background: var(--pen-rule) center / 100% 100% no-repeat;
+  width: 52px;
+  height: 7px;
+}
+.phone :is(.sheet, .formDaily, .field, .recipeInfoSources),
+.visitorPage {
+  accent-color: var(--jade);
+}
+:is(.phone .sheet, .phone .formDaily, .phone .field, .visitorPage, .recipeInfoSources)
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select),
+.phone .searchRow8 label {
+  background-color: var(--card);
+  border: 1px solid #bca885;
+  border-radius: 13px 10px 12px 9px / 10px 12px 11px 14px;
+  color: var(--ink);
+}
+.phone :is(.pill, .capModes button.picked) {
+  border-radius: var(--button-edge);
+}
+.phone .capModes button.picked {
+  background: var(--pen-swipe) center 88% / 95% 16px no-repeat;
+  color: var(--ink);
+}
+.phone .capView5,
+.phone .liveFeed {
+  border-radius: var(--paper-edge);
+  border: 1px solid var(--nib);
+}
+.phone .capShutter5 {
+  border-color: var(--nib);
+}
+.phone .capShutter5 i {
+  background: var(--zest);
+}
+.phone .videoMode .capShutter5 i {
+  background: #e86642;
+}
+.phone .capAux5,
+.phone .capText5,
+.phone .capClose5 {
+  color: var(--ink);
+}
+
+/* 底栏。保留原有按钮、中文和当前页语义。 */
+.dock8 [data-do='tab:recipes'] {
+  --glyph: var(--pen-book);
+}
+.dock8 [data-do='tab:plan'] {
+  --glyph: var(--pen-calendar);
+}
+.dock8 [data-do='tab:shop'] {
+  --glyph: var(--pen-basket);
+}
+.dock8 [data-do='tab:profile'] {
+  --glyph: var(--pen-user);
+}
+.phone .dock8 button > span:first-child {
+  padding: 0;
+  height: 29px;
+  width: 46px;
+  background: var(--glyph) center / 26px 26px no-repeat;
+}
+.phone .dock8 button.on > span:first-child {
+  background:
+    var(--glyph) center / 27px 27px no-repeat,
+    var(--pen-oval) center/100% 100% no-repeat;
+  transform: rotate(-6deg);
+}
+.phone .dock8 button .ico {
+  display: none;
+}
+.phone .dock8 button span:last-child {
+  font: 400 15px/18px var(--pen);
+  color: var(--ink);
+}
+.phone .dock8 button.on span:last-child {
+  color: var(--red);
+}
+.phone .dock8 .dockCam8 > span:first-child {
+  width: 49px;
+  height: 47px;
+  margin-top: -16px;
+  margin-bottom: 2px;
+  background:
+    var(--pen-camera) center/29px 29px no-repeat,
+    var(--grain),
+    #ffcf69;
+  border: 1.7px solid var(--nib);
+  border-radius: 48% 52% 48% 51%;
+  transform: rotate(-6deg);
+  box-shadow:
+    1px 2px 0 var(--nib),
+    0 0 0 4px var(--card);
+}
+
+/* 餐单和点菜 */
+.daily {
+  gap: 9px;
+}
+.daily > .dline:first-child {
+  gap: 4px;
+}
+.phone .daily > .dline:first-child h2 {
+  font-size: 21px;
+}
+.phone .daily > .dline:not(:first-child) h2 {
+  font-size: 24px;
+  background: var(--pen-swipe) center bottom / 100% 14px no-repeat;
+  padding: 1px 2px;
+}
+.daily .days {
+  gap: 2px;
+  margin: -6px 0 1px;
+}
+.days button {
+  color: var(--mut);
+  font: 500 13px/15px var(--sans);
+  height: 57px;
+  gap: 2px;
+}
+.days b {
+  font: 700 17px/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.days button.chosen,
+.days button.chosen b {
+  color: var(--red);
+  box-shadow: none;
+}
+.days button.chosen {
+  background: var(--pen-ring) center/100% 100% no-repeat;
+}
+.days button.hasplan:after {
+  background: var(--tomato);
+  bottom: 1px;
+}
+.days button.chosen:after {
+  bottom: 0;
+}
+.daily .invite,
+.menuHero {
+  background: var(--grain), #ffdf92;
+  border: 1.6px solid var(--nib);
+  border-radius: 17px 12px 19px 12px / 13px 18px 11px 19px;
+  box-shadow: 1px 2px 0 #674f2d;
+  min-height: 88px;
+  gap: 6px;
+  margin: 2px 1px 5px;
+}
+.invite .pair,
+.menuHero .pair {
+  width: 166px;
+  max-width: 46%;
+  right: 6px;
+  top: 0;
+  bottom: 0;
+  transform: rotate(3deg);
+}
+.invite strong,
+.menuHero b {
+  font-size: clamp(21px, 5.8vw, 24px);
+  line-height: 1.25;
+}
+.menuHero b {
+  max-width: 53%;
+  overflow-wrap: anywhere;
+  padding-block: 12px;
+}
+.invite span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.daily > .dtext {
+  color: var(--red);
+  padding-left: 3px;
+}
+.phone .daily [data-do='newMeal'] {
+  font: 400 18px var(--pen);
+  color: var(--red);
+  gap: 2px;
+}
+.phone .daily [data-do='newMeal'] svg {
+  stroke-width: 2.3;
+}
+.phone .dmeal {
+  gap: 9px;
+  padding: 8px 12px 12px;
+}
+.dmeal .dline {
+  gap: 13px;
+}
+.phone .dmeal:has(.collapsed) {
+  padding-block: 7px;
+}
+.dmeal:not(:has(.collapsed)) {
+  border-color: #786344;
+  box-shadow: 1.5px 2.5px 0 #9e8558;
+}
+.dmeal .mealname b,
+.dmeal .collapsed b {
+  font: 400 21px/1.15 var(--pen);
+}
+.dmeal .sunmark .ico {
+  color: #9a5229;
+  fill: #ffca57;
+  transform: rotate(-8deg);
+  width: 24px;
+  height: 24px;
+}
+.dmeal .dishcover {
+  border-radius: 10px 13px 8px 12px;
+  border: 1px solid #6b553d;
+}
+.dmeal .dishcover:not(.plain) strong {
+  font: 400 20px/1.35 var(--pen);
+  text-shadow: 0px 1px 3px #100b03;
+  background: linear-gradient(transparent, #180e05ed);
+  padding: 38px 11px 10px;
+}
+.dmeal .dishcover.plain {
+  background: var(--wash);
+  border: 1px dashed #bfaa88;
+}
+.dmeal .solid {
+  font: 400 18px/1.25 var(--pen);
+  padding: 7px 15px;
+}
+.dmeal .dicon[data-do^='editFromList'] {
+  background: var(--pen-edit) center/23px 23px no-repeat;
+  transform: rotate(10deg);
+}
+.dmeal .dicon[data-do^='editFromList'] .ico,
+.dmeal .dtext:is([data-do^='mealLibrary:'], [data-do^='shareMeal:']) .ico {
+  display: none;
+}
+.dmeal .dtext[data-do^='mealLibrary:']:before,
+.dmeal .dtext[data-do^='shareMeal:']:before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: var(--pen-photos) center/contain no-repeat;
+}
+.dmeal .dtext[data-do^='shareMeal:']:before {
+  background-image: var(--pen-share);
+}
+/* 食谱和跟做 */
+.phone .todayRecipeButton8 {
+  background: var(--pen-brush) center / 100% 100% no-repeat;
+  border: 0;
+  color: var(--ink);
+  font: 400 17px/1.1 var(--pen);
+  transform: rotate(-2deg);
+}
+.phone .libraryTabs8 {
+  margin: 0;
+  border-bottom-style: dashed;
+}
+.phone .libraryTabs8 button {
+  font: 400 19px var(--pen);
+}
+.phone .libraryTabs8 button[aria-pressed='true'] {
+  background: var(--pen-underline) center bottom 3px/100% 10px no-repeat;
+  border-color: transparent;
+}
+.phone .searchRow8 button[aria-pressed='true'] {
+  background-color: var(--mint);
+}
+.phone .libraryEmpty8 {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.phone .libraryEmpty8 > svg {
+  display: none;
+}
+.phone .libraryEmpty8:before {
+  content: '';
+  width: 76px;
+  height: 76px;
+  background: var(--pen-book) center/contain no-repeat;
+  transform: rotate(-6deg);
+}
+.phone #results .grid {
+  gap: 20px 13px;
+  margin-top: 23px;
+}
+.phone .grid .tile {
+  position: relative;
+  overflow: visible;
+  min-width: 0;
+  align-self: start;
+  border: 1px solid #baa786;
+  box-shadow: 1px 2px 0 #76552a30;
+  background: var(--grain), var(--card);
+  border-radius: 7px 4px 6px 5px;
+  padding: 6px;
+}
+.phone .grid .tile .pic {
+  border-radius: 4px;
+}
+.phone .grid .tile .meta {
+  padding: 7px 4px 3px;
+  overflow-wrap: anywhere;
+}
+.phone .grid .tile .meta b {
+  font: 400 19px/1.3 var(--pen);
+}
+.phone .grid .tile .meta small {
+  font-size: 12px;
+  margin-top: 1px;
+}
+.phone .grid .tile:before {
+  content: '';
+  position: absolute;
+  width: 56px;
+  height: 18px;
+  left: calc(50% - 28px);
+  top: -9px;
+  background: var(--pen-tape) center/100% 100% no-repeat;
+  opacity: 0.8;
+  transform: rotate(-6deg);
+  z-index: 1;
+  pointer-events: none;
+}
+.phone .grid .tile:nth-child(2n):before {
+  transform: rotate(4deg);
+  filter: hue-rotate(47deg);
+}
+.phone .grid .tile:nth-child(3n):before {
+  transform: rotate(-3deg);
+  filter: hue-rotate(-32deg);
+}
+.phone .recipeIdentity h1,
+.phone .cookPage h1 {
+  font-size: 29px;
+}
+.phone .recipeTitleField input {
+  font: 400 28px var(--pen);
+}
+.phone .recipeDetailPaper,
+.phone .recipeEditor > * {
+  background-image: var(--grain);
+}
+.phone .recipeDetailPaper {
+  border-top: 1px solid var(--line);
+}
+.phone[data-scene='detail'] .recipeIdentity + .dline,
+.phone[data-scene='detail'] .recipeIdentity + .dline + small {
+  padding-inline: var(--recipe-gutter);
+}
+.phone .recipeIdentity + .dline + small {
+  display: block;
+  color: var(--mut);
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+.phone .recipeIdentity + .dline + small:empty {
+  display: none;
+}
+.phone .recipeQuickActions button span,
+.phone .recipeAddPhoto {
+  background-color: var(--wash);
+}
+.phone .recipeStars .rated {
+  color: #c47215;
+}
+.phone .cookDish {
+  border: 1px solid var(--nib);
+  border-radius: var(--paper-edge);
+}
+.phone .stepBody b {
+  background: var(--pen-swipe) center bottom/100% 12px no-repeat;
+  font: 400 20px var(--pen);
+  color: var(--ink);
+  padding: 2px;
+}
+.phone .cookPage .progress {
+  background: var(--line);
+}
+.phone .cookPage .progress i {
+  background: #e2724f;
+}
+.phone[data-scene='cook'] .bar .shootStep {
+  color: var(--red);
+  background: var(--warm);
+  border: 1px solid #a86541;
+}
+/* 冰箱、个人页和访客页 */
+.phone[data-scene='shop'] .stockTabs {
+  background: transparent;
+  border-bottom: 1px dashed #d6c8a7;
+  border-radius: 0;
+  margin-bottom: 10px;
+  gap: 12px;
+  padding: 0 0 7px;
+}
+.phone .stockTabs button {
+  font: 400 21px var(--pen);
+}
+.phone .stockTabs button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--pen-brush) center/80% 100% no-repeat;
+}
+.phone[data-scene='shop'] .view > .empty,
+.phone[data-scene='shop'] .vacant:only-child {
+  font: 400 19px/1.5 var(--pen);
+  padding-top: 10vh;
+}
+.phone[data-scene='shop'] .view > .empty:before {
+  content: '';
+  display: block;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 12px;
+  background: var(--pen-empty) center/contain no-repeat;
+  transform: rotate(-6deg);
+}
+.phone .identity .pair {
+  background: var(--grain), #ffdf92;
+  border: 1.3px solid var(--nib);
+  transform: rotate(-5deg);
+  border-radius: 53% 47% 50% 45%;
+}
+.phone .identity strong {
+  font-size: 28px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.phone .dcounts {
+  margin: 20px 0;
+}
+.phone .dcounts button {
+  flex: 1 1 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+.phone .dcounts b {
+  font: 700 22px/1.35 var(--sans);
+}
+.dcounts button + button {
+  border-left: 1px dashed #b1a081;
+  border-radius: 0;
+}
+.phone .vipline {
+  border-radius: var(--paper-edge);
+  background: var(--grain), #375b44;
+  border: 1.5px solid var(--nib);
+  box-shadow: 1px 2px 0 #473825;
+  font: 400 20px var(--pen);
+  padding: 14px 16px;
+}
+.phone[data-scene='profile'] .view .listrow {
+  padding: 7px 12px;
+  gap: 13px;
+}
+.phone[data-scene='profile'] .view .listrow strong {
+  font: 400 18px var(--pen);
+}
+.phone[data-scene='profile'] .view .square {
+  background: var(--glyph) center/25px 25px no-repeat;
+}
+.phone[data-scene='profile'] .view .square .ico {
+  display: none;
+}
+[data-do='go:library12'] {
+  --glyph: var(--pen-album);
+}
+[data-do='go:prefs'] {
+  --glyph: var(--pen-pals);
+}
+[data-do='menu'] {
+  --glyph: var(--pen-book);
+}
+[data-do='memories'] {
+  --glyph: var(--pen-memory);
+}
+[data-do='orders'] {
+  --glyph: var(--pen-wish);
+}
+[data-do='messages'] {
+  --glyph: var(--pen-inbox);
+}
+[data-do='spaces'] {
+  --glyph: var(--pen-home);
+}
+.visitorPage form {
+  margin-top: 16px;
+  padding: 12px 16px;
+}
+.visitorPage {
+  white-space: normal;
+  padding: clamp(14px, 4vw, 22px);
+}
+.visitorPage #body > p {
+  white-space: pre-line;
+}
+.visitorPage .menuHero {
+  margin-top: 4px;
+}
+.visitorPage .dline input[type='date'] {
+  flex: 1.35;
+  padding-inline: 8px;
+}
+.visitorPage .dline > * {
+  min-width: 0;
+  flex: 1;
+}
+@media (max-height: 805px) {
+  .daily {
+    gap: 7px;
+  }
+  .days button {
+    height: 53px;
+  }
+  .daily .invite {
+    min-height: 74px;
+  }
+  .phone .dmeal {
+    gap: 6px;
+    padding: 7px 11px 10px;
+  }
+}
+@media (max-width: 360px) {
+  .visitorPage .dline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .visitorPage .dline > * {
+    min-height: 44px;
+  }
+  .daily .invite {
+    padding-left: 11px;
+  }
+  .invite strong {
+    font-size: 19px;
+  }
+  .phone .dmeal .dline {
+    gap: 7px;
+  }
+  .phone .dmeal .solid {
+    font-size: 16px;
+    padding: 8px 11px;
+  }
+  .phone .top .space {
+    font-size: 11px;
+    margin-left: 0;
+    padding-inline: 7px;
+  }
+  .phone .grid .tile .meta b {
+    font-size: 17px;
+  }
+}
+@media (forced-colors: active) {
+  .phone .dock8 button .ico,
+  .phone[data-scene='profile'] .view .square .ico,
+  .phone .dmeal .dicon .ico,
+  .phone .dmeal .dtext .ico {
+    display: block;
+  }
+  .days button.chosen,
+  .stockTabs [aria-pressed='true'],
+  .phone .dock8 .on {
+    outline: 2px solid Highlight;
+  }
+}

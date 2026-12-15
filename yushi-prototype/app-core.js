@@ -209,12 +209,36 @@ const seedRecipes = [
   },
 ];
 const blank = () => ({
-  recipes: seedRecipes
-    .slice(0, 3)
-    .map((x) => ({ ...JSON.parse(JSON.stringify(x)), source: '演示餐单', saved: false })),
+  recipes: [
+    ...JSON.parse(JSON.stringify(seedRecipes)).map((r) => ({ ...r, saved: r.id !== 'r2' })),
+    {
+      id: 'r5',
+      name: '番茄鸡蛋面',
+      cat: '快手',
+      time: 15,
+      k: 2,
+      source: '我的家常菜',
+      photos: ['./yushi-prototype/cooking.webp'],
+      saved: true,
+      items: [
+        ['番茄', 2, '个', '蔬菜'],
+        ['鸡蛋', 2, '个', '蛋奶'],
+        ['面条', 200, '克', '主食'],
+      ],
+      steps: ['番茄切块，鸡蛋打散。', '炒熟鸡蛋，加入番茄炒出汁。', '加水煮开，下面条煮熟，调味。'],
+    },
+  ],
   plans: {
-    '1-早餐': { ids: [], extra: ['燕麦粥', '煮鸡蛋'], people: ['我'], serves: 1, note: '' },
-    '1-晚餐': { ids: ['r1', 'r2'], extra: ['米饭'], people: ['我', '阿禾'], serves: 2, note: '' },
+    '0-早餐': {
+      ids: [],
+      extra: ['燕麦粥', '煮鸡蛋'],
+      people: ['我'],
+      serves: 1,
+      note: '',
+      done: 'breakfast',
+    },
+    '0-晚餐': { ids: ['r4', 'r3'], extra: [], people: ['我', '阿禾'], serves: 2, note: '' },
+    '1-午餐': { ids: ['r1'], extra: [], people: ['我'], serves: 1, note: '' },
     '2-晚餐': { ids: ['r3'], extra: [], people: ['我'], serves: 1, note: '' },
   },
   pantry: [
@@ -224,17 +248,28 @@ const blank = () => ({
   ],
   picked: {},
   manual: [],
-  records: [],
+  records: [
+    {
+      id: 'breakfast',
+      planKey: '0-早餐',
+      name: '燕麦粥、煮鸡蛋',
+      ids: [],
+      extra: ['燕麦粥', '煮鸡蛋'],
+      serves: 1,
+      note: '',
+      time: '12 月 14 日 早餐',
+    },
+  ],
   members: [
     { name: '我', pref: '不放糖', defaultShare: false },
     { name: '阿禾', pref: '少辣', defaultShare: false },
     { name: '小林', pref: '', defaultShare: false },
   ],
-  nick: '我',
+  nick: '小满',
 });
 let db;
 try {
-  db = JSON.parse(localStorage.getItem('yushiCookbookV8')) || blank();
+  db = JSON.parse(localStorage.getItem('yushiDailyV1')) || blank();
 } catch {
   db = blank();
 }
@@ -249,7 +284,8 @@ if (!db.members.some((member) => member.name === '我'))
   db.members.unshift({ name: '我', pref: '', defaultShare: false });
 const persist = () => {
   try {
-    localStorage.setItem('yushiCookbookV8', JSON.stringify(db));
+    for (const p of Object.values(db.plans)) p.uid ??= crypto.randomUUID();
+    localStorage.setItem('yushiDailyV1', JSON.stringify(db));
     return true;
   } catch {
     return false;
@@ -292,10 +328,8 @@ const menu = [
   ['records', '做过的饭'],
 ];
 const p0 = () => ({ ids: [], extra: [], people: ['我'], serves: 1, note: '' });
-function sharingFriendNames(existing = []) {
-  return [...new Set([...db.members.map((member) => member.name), ...existing])].filter(
-    (name) => name !== '我',
-  );
+function sharingFriendNames() {
+  return db.members.filter((m) => m.name !== '我' && buddyAccount(m)).map((m) => m.name);
 }
 
 function dinerDisplayName(name) {
@@ -316,10 +350,10 @@ function dinerNickname(name) {
   return buddyAccount(db.members.find((member) => member.name === name))?.nickname || name;
 }
 
-let page = 'recipes',
-  tab = 'recipes',
+let page = 'plan',
+  tab = 'plan',
   stack = [],
-  day = 1,
+  day = 0,
   slot = '晚餐',
   id = 'r1',
   cat = '全部',
@@ -339,9 +373,67 @@ let page = 'recipes',
   filmCtx = null,
   filmKey = null;
 const filmDrafts = {};
-const dates = [7, 8, 9, 10, 11, 12, 13],
-  dows = ['一', '二', '三', '四', '五', '六', '日'],
-  slots = ['早餐', '午餐', '晚餐', '加餐'];
+// 用本地自然日计算日期，保留已有周的存储键。
+const calendarDate = (d) => new Date(2026, 11, 14 + Number(d), 12);
+function dayOf(date = new Date()) {
+  return Math.round(
+    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2026, 11, 14)) /
+      86400000,
+  );
+}
+function dayText(d) {
+  const t = calendarDate(d);
+  return t.getMonth() + 1 + ' 月 ' + t.getDate() + ' 日';
+}
+function splitKey(value) {
+  const [, d, s] = /^(-?\d+)-(.+)$/.exec(value) || [];
+  return [d, s];
+}
+const weekStart = (d = day) => d - (((d % 7) + 7) % 7);
+function weekMap(cb) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = weekStart() + i;
+    return cb(calendarDate(d).getDate(), d);
+  });
+}
+function slotList() {
+  return [
+    ...new Set([
+      '早餐',
+      '午餐',
+      '晚餐',
+      '加餐',
+      '早午餐',
+      '下午茶',
+      '夜宵',
+      ...(db.customSlots || []),
+    ]),
+  ];
+}
+function reloadSlots() {
+  slots.splice(
+    0,
+    slots.length,
+    ...new Set([
+      ...slotList(),
+      ...Object.keys(db.plans)
+        .map((k) => splitKey(k)[1])
+        .filter(Boolean),
+    ]),
+  );
+}
+function freeSlot(d, base) {
+  let s = base,
+    n = 1;
+  while (db.plans[key(d, s)] || store12().photos[key(d, s)]?.length || store12().rooms[key(d, s)])
+    s = base + ' · ' + ++n;
+  if (!slots.includes(s)) slots.push(s);
+  return s;
+}
+const dows = ['一', '二', '三', '四', '五', '六', '日'],
+  slots = slotList();
+day = dayOf();
+reloadSlots();
 const key = (d = day, s = slot) => d + '-' + s,
   meal = () => db.plans[key()] || p0(),
   edit = () => db.plans[key()] || (db.plans[key()] = p0());
@@ -363,7 +455,7 @@ function needed(totalScope = shopMode) {
     totalScope === '当晚' ? [key()] : Object.keys(db.plans).filter((k) => !db.plans[k].done);
   for (const k of keys) {
     const p = db.plans[k];
-    if (!p || p.done) continue;
+    if (!p || p.done || p.cancelled) continue;
     for (const rid of p.ids) {
       const r = get(rid);
       for (const [n, num, u, g] of r?.items || []) {
@@ -598,20 +690,18 @@ function render(keep = false) {
     body =
       heading('餐单 / 12 月 7 日–13 日', '一周吃什么', '先排今晚，其他餐有空再加。') +
       '<div class="week">' +
-      dates
-        .map(
-          (n, i) =>
-            '<button data-do="day:' +
-            i +
-            '" class="' +
-            (day === i ? 'sel' : '') +
-            '"><span>周' +
-            dows[i] +
-            '</span><b>' +
-            n +
-            '</b></button>',
-        )
-        .join('') +
+      weekMap(
+        (n, i) =>
+          '<button data-do="day:' +
+          i +
+          '" class="' +
+          (day === i ? 'sel' : '') +
+          '"><span>周' +
+          dows[((i % 7) + 7) % 7] +
+          '</span><b>' +
+          n +
+          '</b></button>',
+      ).join('') +
       '</div>' +
       slots
         .map((s, i) => {
@@ -637,11 +727,7 @@ function render(keep = false) {
   }
   if (page === 'meal') {
     body =
-      heading(
-        '12 月 ' + dates[day] + ' 日 / ' + slot,
-        '这顿怎么吃',
-        '定好谁吃、做哪几道，再去备菜。',
-      ) +
+      heading(dayText(day) + ' / ' + slot, '这顿怎么吃', '定好谁吃、做哪几道，再去备菜。') +
       '<div class="tagline">' +
       pill(p.serves + ' 人份') +
       p.people.map((name) => pill(dinerDisplayName(name))).join('') +
@@ -873,7 +959,7 @@ function render(keep = false) {
       heading(
         '跟做 / ' + s[0],
         '第 ' + (step + 1) + ' 步',
-        '第 ' + (step + 1) + ' / ' + all.length + ' 步 · 可跳过拍摄',
+        s[0] + ' · ' + (step + 1) + ' / ' + all.length,
       ) +
       '<div class="progress"><i style="width:' +
       ((step + 1) / all.length) * 100 +
@@ -886,7 +972,7 @@ function render(keep = false) {
           seconds
             ? '剩余 ' + Math.floor(seconds / 60) + ':' + ('0' + (seconds % 60)).slice(-2)
             : '还没开始',
-          '可随时离开，不会影响餐卡',
+          seconds ? '点击停止' : '点击开始 2 分钟',
           '',
           'clock',
         ),
@@ -1051,7 +1137,7 @@ function finishRecord(movie) {
     extra: [...p.extra],
     serves: p.serves,
     note: finishNote.trim() || p.note,
-    time: '12 月 ' + dates[day] + ' 日 ' + slot,
+    time: dayText(day) + ' ' + slot,
     film: prev?.film || false,
   };
   if (prev) db.records = db.records.map((x) => (x.id === m.id ? m : x));
@@ -1171,20 +1257,18 @@ function handle(a, v) {
         label(
           '日期',
           '<select id="pd">' +
-            dates
-              .map(
-                (d, i) =>
-                  '<option value="' +
-                  i +
-                  '" ' +
-                  (i === day ? 'selected' : '') +
-                  '>12 月 ' +
-                  d +
-                  ' 日 · 周' +
-                  dows[i] +
-                  '</option>',
-              )
-              .join('') +
+            weekMap(
+              (d, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (i === day ? 'selected' : '') +
+                '>' +
+                dayText(i) +
+                ' · 周' +
+                dows[((i % 7) + 7) % 7] +
+                '</option>',
+            ).join('') +
             '</select>',
         ) +
           label('餐次', '<select id="ps">' + options(slots, slot) + '</select>') +
@@ -1366,7 +1450,7 @@ function handle(a, v) {
         z.length ? '编辑冰箱食材' : '添加冰箱食材',
         label('名称', input('pn', '如番茄', z[0])) +
           label(
-            '现有数量',
+            '数量（选填）',
             input('pq', '支持小数', z[1] || '', 'number').replace(
               'type="number"',
               'type="number" step="any"',
@@ -1381,7 +1465,8 @@ function handle(a, v) {
       const n = $('#pn').value.trim(),
         q = Number($('#pq').value),
         u = $('#pu').value.trim();
-      if (!n || !u || !Number.isFinite(q) || q <= 0) return toast('请输入名称、正数数量和单位');
+      if (!n) return toast('请输入食材名称');
+      if ($('#pq').value && (!u || !Number.isFinite(q) || q <= 0)) return toast('请核对数量和单位');
       const previous = db.pantry[+v];
       const z = [n, q, u, previous?.[0] === n ? previous[3] : pantryCategory(n)];
       if (v === 'new') db.pantry.push(z);
@@ -1440,40 +1525,26 @@ function handle(a, v) {
         finishNote = '';
         return set('finish');
       }
-      step = 0;
-      seconds = 0;
+      step = Math.min(
+        p.progress || 0,
+        Math.max(0, p.ids.reduce((n, x) => n + (get(x)?.steps?.length || 0), 0) - 1),
+      );
+      seconds = Math.max(0, Math.ceil(((p.until || 0) - Date.now()) / 1000));
       finishNote = '';
       set('cook');
       break;
     case 'step': {
       const len = p.ids.map((i) => get(i)?.steps.length || 0).reduce((a, b) => a + b, 0);
       step = Math.max(0, Math.min(len - 1, step + Number(v)));
+      edit().progress = step;
+      persist();
       render(true);
       break;
     }
     case 'clock':
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-        seconds = 0;
-        return render(true);
-      }
-      seconds = 120;
-      render(true);
-      timer = setInterval(() => {
-        if (--seconds <= 0) {
-          clearInterval(timer);
-          timer = null;
-          render(true);
-          toast('计时结束');
-        } else if (page === 'cook') {
-          const e = document.querySelector('[data-do="clock"] strong');
-          if (e)
-            e.textContent =
-              '剩余 ' + Math.floor(seconds / 60) + ':' + ('0' + (seconds % 60)).slice(-2);
-        }
-      }, 1000);
-      break;
+      edit().until = seconds ? 0 : Date.now() + 120000;
+      persist();
+      return render(true);
     case 'finish':
       finishRecord(false);
       break;
@@ -1509,20 +1580,18 @@ function handle(a, v) {
           label(
             '日期',
             '<select id="rd">' +
-              dates
-                .map(
-                  (d, i) =>
-                    '<option value="' +
-                    i +
-                    '" ' +
-                    (i === Math.min(day + 1, 6) ? 'selected' : '') +
-                    '>12 月 ' +
-                    d +
-                    ' 日 · 周' +
-                    dows[i] +
-                    '</option>',
-                )
-                .join('') +
+              weekMap(
+                (d, i) =>
+                  '<option value="' +
+                  i +
+                  '" ' +
+                  (i === Math.min(day + 1, 6) ? 'selected' : '') +
+                  '>' +
+                  dayText(i) +
+                  ' · 周' +
+                  dows[((i % 7) + 7) % 7] +
+                  '</option>',
+              ).join('') +
               '</select>',
           ) +
           label('餐次', '<select id="rs">' + options(slots, '晚餐') + '</select>') +
@@ -1562,12 +1631,13 @@ function handle(a, v) {
     case 'resetok':
       db = blank();
       persist();
-      day = 1;
+      day = dayOf();
+      reloadSlots();
       slot = '晚餐';
       cat = '全部';
       query = '';
       shopMode = '本周';
-      root('recipes');
+      root('plan');
       break;
   }
 }
@@ -2242,20 +2312,18 @@ handle = function (a, v) {
           label(
             '日期',
             '<select id="zd">' +
-              dates
-                .map(
-                  (d, i) =>
-                    '<option value="' +
-                    i +
-                    '" ' +
-                    (i === Math.max(1, day) ? 'selected' : '') +
-                    '>12 月 ' +
-                    d +
-                    ' 日 · 周' +
-                    dows[i] +
-                    '</option>',
-                )
-                .join('') +
+              weekMap(
+                (d, i) =>
+                  '<option value="' +
+                  i +
+                  '" ' +
+                  (i === Math.max(1, day) ? 'selected' : '') +
+                  '>' +
+                  dayText(i) +
+                  ' · 周' +
+                  dows[((i % 7) + 7) % 7] +
+                  '</option>',
+              ).join('') +
               '</select>',
           ) +
           label('餐次', '<select id="zs">' + options(slots, '晚餐') + '</select>') +
@@ -2351,8 +2419,8 @@ const makeTabs3 = () =>
   '</nav>';
 function mealCaption3(k) {
   if (!k) return '未选餐卡';
-  const [d, s] = k.split('-');
-  return '12 月 ' + dates[+d] + ' 日 ' + s + ' · ' + (titleMeal(db.plans[k] || p0()) || '还没有菜');
+  const [d, s] = splitKey(k);
+  return dayText(+d) + ' ' + s + ' · ' + (titleMeal(db.plans[k] || p0()) || '还没有菜');
 }
 function patchRecord3() {
   const m = db.records.find((x) => x.id === recordId);
@@ -2422,7 +2490,7 @@ function scopeRows3(mode = shopMode, mealKey = key()) {
     totals = {};
   for (const k of Object.keys(db.plans).sort()) {
     const p = db.plans[k];
-    if (!p || p.done) continue;
+    if (!p || p.done || p.cancelled) continue;
     const rows = {};
     for (const id of p.ids) {
       const recipe = get(id);
@@ -2676,22 +2744,20 @@ function plan4() {
   v.innerHTML =
     heading('餐单 / 12 月 7 日–13 日', '这一周怎么吃', '从日期选一餐，做完也在原来的位置看。') +
     '<div class="week" aria-label="选择日期">' +
-    dates
-      .map(
-        (n, i) =>
-          '<button aria-pressed="' +
-          (day === i) +
-          '" data-do="day:' +
-          i +
-          '" class="' +
-          (day === i ? 'sel' : '') +
-          '"><span>周' +
-          dows[i] +
-          '</span><b>' +
-          n +
-          '</b></button>',
-      )
-      .join('') +
+    weekMap(
+      (n, i) =>
+        '<button aria-pressed="' +
+        (day === i) +
+        '" data-do="day:' +
+        i +
+        '" class="' +
+        (day === i ? 'sel' : '') +
+        '"><span>周' +
+        dows[((i % 7) + 7) % 7] +
+        '</span><b>' +
+        n +
+        '</b></button>',
+    ).join('') +
     '</div>' +
     '<div class="planFrame">' +
     slots
@@ -2746,20 +2812,18 @@ function decideDate4() {
     label(
       '那天',
       '<select id="pd">' +
-        dates
-          .map(
-            (d, i) =>
-              '<option value="' +
-              i +
-              '" ' +
-              (i === day ? 'selected' : '') +
-              '>12 月 ' +
-              d +
-              ' 日 · 周' +
-              dows[i] +
-              '</option>',
-          )
-          .join('') +
+        weekMap(
+          (d, i) =>
+            '<option value="' +
+            i +
+            '" ' +
+            (i === day ? 'selected' : '') +
+            '>' +
+            dayText(i) +
+            ' · 周' +
+            dows[((i % 7) + 7) % 7] +
+            '</option>',
+        ).join('') +
         '</select>',
     ) +
       label('哪一餐', '<select id="ps">' + options(slots, slot) + '</select>') +

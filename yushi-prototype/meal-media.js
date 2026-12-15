@@ -19,8 +19,8 @@ function store12() {
   return db.flow12 || (db.flow12 = { photos: {}, shared: {}, clips: {}, rooms: {} });
 }
 const dateLabel12 = (k) => {
-  const [d, s] = String(k).split('-');
-  return '12 月 ' + dates[+d] + ' 日 · ' + s;
+  const [d, s] = splitKey(String(k));
+  return dayText(+d) + ' · ' + s;
 };
 function dest12() {
   return page === 'record' ? db.records.find((x) => x.id === recordId)?.planKey || key() : key();
@@ -57,7 +57,8 @@ function onRoomLinks12(r) {
   return r.links.filter(
     (x) =>
       videoFor12(x.id) &&
-      (videoFor12(x.id).owner === '我' || r.members.includes(videoFor12(x.id).owner)),
+      (videoFor12(x.id).owner === '我' ||
+        (!r.surprise && r.members.includes(videoFor12(x.id).owner))),
   );
 }
 function addLink12(r, id, paired = false) {
@@ -75,7 +76,7 @@ let mealMediaDatabase;
 function openMealMediaDatabase() {
   if (!mealMediaDatabase) {
     mealMediaDatabase = new Promise((resolve, reject) => {
-      const request = indexedDB.open('yushiMealMedia', 1);
+      const request = indexedDB.open('yushiDailyMedia', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('files');
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -109,13 +110,12 @@ async function releaseLocalAsset12(asset) {
   clipSrc12.delete(asset.id);
   await mealMediaRequest('readwrite', (files) => files.delete(asset.id)).catch(() => {});
 }
-document.addEventListener('DOMContentLoaded', async () => {
-  const resources = db.flow12;
+async function hydrateSpace(resources = db.flow12) {
   if (!resources) return;
   const assets = [...Object.values(resources.clips), ...Object.values(resources.photos).flat()];
   await Promise.all(
     assets
-      .filter((asset) => asset.local)
+      .filter((asset) => asset.local && !clipSrc12.has(asset.id))
       .map(async (asset) => {
         const blob = await mealMediaRequest('readonly', (files) => files.get(asset.id)).catch(
           () => null,
@@ -129,7 +129,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     !capture5
   )
     render(true);
-});
+}
+document.addEventListener('DOMContentLoaded', () => hydrateSpace());
 async function saveUploadedCapture12(capture, save) {
   if (capture.storing) return;
   capture.storing = true;
@@ -381,6 +382,7 @@ paintCap5 = function () {
     $('.captureControls5 [data-do="capQuick"]')?.remove();
     $('.capShutter5')?.setAttribute('aria-label', '拍照');
   }
+  if (c.view === 'finder' && c.scope12 === 'step' && c.videoMode) input.accept = 'video/*';
   if (c.view === 'finder' && c.scope12 === 'room') {
     const msg = $('.captureControls5 p');
     if (msg) msg.textContent = '轻点录一小段，或按住录像';
@@ -408,7 +410,7 @@ captureSample5 = function (kind) {
 };
 function returnSaved12(c, msg) {
   dismiss5(false);
-  if (page !== 'cook') render(true);
+  render(true);
   if (c.lastFocus?.isConnected) c.lastFocus.focus({ preventScroll: true });
   else $('.bar button, .top button')?.focus({ preventScroll: true });
   if (msg !== '已私密保存到素材库') toast(msg);
@@ -457,7 +459,7 @@ function restrict12(e) {
   if (e.target.id !== 'capFiles5' || !c?.scope12 || !f) return;
   if (
     (c.scope12 === 'photo' && !f.type.startsWith('image/')) ||
-    (c.scope12 === 'room' && !f.type.startsWith('video/'))
+    ((c.scope12 === 'room' || c.videoMode) && !f.type.startsWith('video/'))
   ) {
     e.stopImmediatePropagation();
     e.target.value = '';
@@ -476,7 +478,7 @@ function safeFilm12(r) {
 function previewMarkup12(scene) {
   return (
     '<div class="filmTiles12 ' +
-    (scene.ids.length === 2 ? 'pair12' : '') +
+    (scene.ids.length === 2 ? 'pair12' + (scene.layout === 2 ? ' sidePair' : '') : '') +
     '">' +
     scene.ids
       .map((id) => {
@@ -511,7 +513,7 @@ function showFilm12() {
     scenes.length +
     ' 段 · 仅房间成员</span></div><div id="filmStage12"></div>' +
     '<div class="filmTransport12"><button data-do="filmPrev12">上一段</button><button data-do="filmPlay12">播放全片</button><button data-do="filmNext12">下一段</button></div>' +
-    '<div id="filmExport12" class="quiet12" role="status">原型仅本地预览；可在支持的浏览器导出无声视频。</div>';
+    '<div id="filmExport12" class="quiet12" role="status"><label><input id="originalSound" type="checkbox" checked> 保留原声</label></div>';
   v.insertAdjacentHTML(
     'afterend',
     '<footer class="bar">' + btn('导出视频', 'filmExport12', 'light') + '</footer>',
@@ -598,14 +600,26 @@ async function export12() {
   }
   stopFilm12();
   exporting12 = true;
-  node.textContent = '正在合成无声视频，请先留在本页。';
+  const audio = $('#originalSound')?.checked;
+  node.textContent = '正在合成…';
+  let ctx,
+    mix,
+    total = 0;
   let stream, recorder;
   const videos = [];
   try {
-    canvas.width = 360;
-    canvas.height = 640;
+    const scale = navigator.hardwareConcurrency >= 6 ? 3 : 2;
+    canvas.width = 360 * scale;
+    canvas.height = 640 * scale;
     const g = canvas.getContext('2d');
-    stream = canvas.captureStream(24);
+    g.scale(scale, scale);
+    stream = canvas.captureStream(30);
+    if (audio && window.AudioContext) {
+      ctx = new AudioContext();
+      await ctx.resume();
+      mix = ctx.createMediaStreamDestination();
+      stream.addTrack(mix.stream.getAudioTracks()[0]);
+    }
     const mime = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find((x) =>
       MediaRecorder.isTypeSupported(x),
     );
@@ -645,6 +659,12 @@ async function export12() {
             }),
         ),
       );
+      if (ctx) {
+        vs[0].muted = false;
+        ctx.createMediaElementSource(vs[0]).connect(mix);
+      }
+      total += sceneLength12(vs);
+      if (total > 180000) throw Error('超过 3 分钟，请减少片段');
       await Promise.all(vs.map((v) => v.play()));
       const duration = sceneLength12(vs);
       const panelH = vs.length === 2 ? 283 : 566;
@@ -657,11 +677,18 @@ async function export12() {
           }
           g.fillStyle = '#17251d';
           g.fillRect(0, 0, 360, 640);
-          vs.forEach((v, j) => rectVideo12(g, v, 0, j * panelH, 360, panelH));
+          const remaining = vs.filter((v) => !v.ended);
+          if (s.layout === 0 && remaining.length === 1)
+            rectVideo12(g, remaining[0], 0, 0, 360, 566);
+          else if (vs.length === 2 && s.layout === 2)
+            vs.forEach((v, j) => rectVideo12(g, v, j * 180, 0, 180, 566));
+          else vs.forEach((v, j) => rectVideo12(g, v, 0, j * panelH, 360, panelH));
           g.font = '600 18px sans-serif';
           g.fillStyle = '#fff9e9';
           g.fillText(
-            dinerNickname(videoFor12(s.ids[0])?.owner || '') + ' · ' + dateLabel12(keySnap),
+            s.ids.map((id) => dinerDisplayName(videoFor12(id)?.owner || '')).join('、') +
+              ' · ' +
+              dateLabel12(keySnap),
             18,
             594,
             324,
@@ -681,15 +708,23 @@ async function export12() {
       url = URL.createObjectURL(data);
     a.href = url;
     a.download = '玉食-这顿做饭片.' + (data.type.includes('mp4') ? 'mp4' : 'webm');
+    const stored = await prepareLocalAsset12('video', { url });
+    stored.film = true;
+    stored.mealKey = keySnap;
+    store12().clips[stored.id] = stored;
+    r.savedFilm = stored.id;
     a.click();
+    db.exported = true;
+    persist();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    node.textContent = '已生成无声视频，下载由浏览器处理。';
+    node.textContent = '已生成短片';
   } catch (e) {
     if (recorder?.state === 'recording') recorder.stop();
     if (node.isConnected) node.textContent = e.message || '合成失败，仍可回看房间片段。';
   } finally {
     videos.forEach((v) => v.pause());
     stream?.getTracks().forEach((t) => t.stop());
+    if (ctx) ctx.close();
     exporting12 = false;
   }
 }
@@ -1049,22 +1084,20 @@ function renderMeals13() {
   const names = showSnack ? slots : slots.filter((s) => s !== '加餐');
   v.innerHTML =
     '<div class="weekRange13"><h1>12 月 7–13 日</h1></div><div class="week week13" aria-label="选择日期">' +
-    dates
-      .map(
-        (n, i) =>
-          '<button type="button" data-do="day:' +
-          i +
-          '" aria-pressed="' +
-          (i === day) +
-          '" class="' +
-          (i === day ? 'sel' : '') +
-          '"><span>周' +
-          dows[i] +
-          '</span><b>' +
-          n +
-          '</b></button>',
-      )
-      .join('') +
+    weekMap(
+      (n, i) =>
+        '<button type="button" data-do="day:' +
+        i +
+        '" aria-pressed="' +
+        (i === day) +
+        '" class="' +
+        (i === day ? 'sel' : '') +
+        '"><span>周' +
+        dows[((i % 7) + 7) % 7] +
+        '</span><b>' +
+        n +
+        '</b></button>',
+    ).join('') +
     '</div>' +
     '<div class="mealList13" aria-label="当天餐单">' +
     names
@@ -1172,21 +1205,32 @@ setRoom12 = function (k) {
   return oldRoom14(k);
 };
 cutScenes12 = function (ls, asset, onlyPicked = true) {
-  return order14(ls, asset)
-    .filter((x) => !onlyPicked || x.link.included !== false)
-    .map(({ c, link }) => ({ ids: [c.id], caption: caption14(link.caption) }));
+  const layout = tagged12(rk12)?.layout ?? 0;
+  const queue = order14(ls, asset).filter((x) => !onlyPicked || x.link.included !== false);
+  const scenes = [];
+  while (queue.length) {
+    const first = queue.shift();
+    const i = queue.findIndex(
+      (x) => x.c.owner !== first.c.owner && (layout !== 0 || x.c.at - first.c.at <= 300000),
+    );
+    const group = [first];
+    if (layout !== 3 && i >= 0) group.push(queue.splice(i, 1)[0]);
+    scenes.push({
+      layout,
+      ids: group.map((x) => x.c.id),
+      caption: group
+        .map((x) => caption14(x.link.caption))
+        .filter(Boolean)
+        .join(' · '),
+    });
+  }
+  return scenes;
 };
 safeFilm12 = function (r) {
-  const allowed = new Set(onRoomLinks12(r).map((x) => x.id)),
-    old = (r.film || []).some((x) => x.ids.length > 1);
-  const scenes = (r.film || []).flatMap((s) =>
-    s.ids
-      .filter((id) => allowed.has(id))
-      .map((id) => ({ ids: [id], caption: caption14(s.caption) })),
-  );
-  return old
-    ? scenes.sort((a, b) => (videoFor12(a.ids[0])?.at || 0) - (videoFor12(b.ids[0])?.at || 0))
-    : scenes;
+  const allowed = new Set(onRoomLinks12(r).map((x) => x.id));
+  return (r.film || [])
+    .map((s) => ({ ...s, ids: s.ids.filter((id) => allowed.has(id)).slice(0, 2) }))
+    .filter((s) => s.ids.length);
 };
 showRoom12 = function () {
   const r = tagged12(rk12);
@@ -1321,6 +1365,8 @@ saveVideo12 = function (c) {
   if (!['room', 'step'].includes(c.scope12) || !c.k) return oldSave14(c);
   const r = newRoom12(c.k),
     x = storeAsset12('video', c.media);
+  x.mealKey = c.k;
+  x.stepIndex = c.stepIndex;
   store12().clips[x.id] = x;
   r.links.push({ id: x.id, included: true, caption: caption14($('#capNote14')?.value) });
   if (!persist()) {
@@ -1329,7 +1375,7 @@ saveVideo12 = function (c) {
     toast('本地存储空间不足');
     return false;
   }
-  returnSaved12(c, '已加到房间，原片也在素材库');
+  returnSaved12(c, c.scope12 === 'step' ? '已保存到本餐' : '已加入视频房间');
 };
 drawScene12 = function (andPlay) {
   const r = tagged12(rk12);
@@ -1342,13 +1388,25 @@ drawScene12 = function (andPlay) {
   stage.innerHTML =
     previewMarkup12(s) +
     '<div class="filmStep12">' +
-    E(dinerDisplayName(c.owner)) +
+    E(s.ids.map((id) => dinerDisplayName(videoFor12(id).owner)).join('、')) +
     ' · ' +
     (filmIndex12 + 1) +
     ' / ' +
     scenes.length +
     ' 段</div>' +
     (s.caption ? '<p class="caption14">' + E(s.caption) + '</p>' : '');
+  const tiles = stage.querySelector('.filmTiles12');
+  if (s.layout === 0 && s.ids.length === 2) {
+    tiles.querySelectorAll('video').forEach(
+      (v) =>
+        (v.onended = () => {
+          if ([...tiles.querySelectorAll('video')].some((x) => !x.ended)) {
+            v.parentElement.hidden = true;
+            tiles.classList.remove('pair12');
+          }
+        }),
+    );
+  }
   if (andPlay) [...stage.querySelectorAll('video')].forEach((v) => v.play().catch(() => {}));
 };
 handle = function (a, v) {

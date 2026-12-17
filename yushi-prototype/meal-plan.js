@@ -190,11 +190,16 @@ function beginMealEdit16(creating = false, p = meal()) {
   };
   return set('mealEdit16');
 }
+function mealMediaCount(k) {
+  return photos12(k).length + onRoomLinks12(tagged12(k), k).length + mealFilms12(k).length;
+}
 function reviewFacts16(k) {
-  const r = tagged12(k),
-    ph = photos12(k).length,
-    vid = r ? onRoomLinks12(r).length : 0;
-  return [ph ? ph + ' 张照片' : '', vid ? vid + ' 段视频' : ''].filter(Boolean).join(' · ');
+  const ph = photos12(k).length,
+    vid = onRoomLinks12(tagged12(k), k).length,
+    films = mealFilms12(k).length;
+  return [ph && ph + ' 张照片', vid && vid + ' 段视频', films && films + ' 部成片']
+    .filter(Boolean)
+    .join(' · ');
 }
 function mealCardBody(p, mealKey) {
   const missing = p.done
@@ -283,10 +288,12 @@ function showReview16() {
   const k = reviewKey16,
     photos = photos12(k),
     r = tagged12(k),
-    n = r ? onRoomLinks12(r).length : 0;
+    n = onRoomLinks12(r, k).length,
+    films = mealFilms12(k);
   const sharedWith = store12().shared[k] || [];
-  $('.top > :last-child').outerHTML =
-    `<button type="button" class="icon" data-do="shareMeal:${k}" aria-label="邀请共享餐单" aria-haspopup="dialog">${recipeIcon('user-plus')}</button>`;
+  if (db.plans[k])
+    $('.top > :last-child').outerHTML =
+      `<button type="button" class="icon" data-do="shareMeal:${k}" aria-label="邀请共享餐单" aria-haspopup="dialog">${recipeIcon('user-plus')}</button>`;
   const pics = photos
     .map(
       (p) =>
@@ -310,7 +317,7 @@ function showReview16() {
       ? textAct16('模拟 ' + dinerDisplayName(sharedWith[0]) + ' 补照片', 'simulatePhoto12:' + k)
       : '') +
     '</section>' +
-    '<section class="mealBand16"><div class="mealBandHead16"><h2>视频</h2>' +
+    '<section class="mealBand16"><div class="mealBandHead16"><h2>做饭过程</h2>' +
     textAct16('补视频', 'addVideo16', 'plus') +
     '</div>' +
     ('<button class="reviewLink16" data-do="roomOpen12:' +
@@ -324,7 +331,22 @@ function showReview16() {
       '</small></span>' +
       svg('next') +
       '</button>') +
-    '</section></article>';
+    '</section>' +
+    (films.length
+      ? '<section class="mealBand16"><div class="mealBandHead16"><h2>成片</h2></div>' +
+        films
+          .map((film, i) =>
+            row(
+              '回看成片' + (films.length > 1 ? ' ' + (films.length - i) : ''),
+              time14(film),
+              'movie',
+              'savedFilm:' + film.id,
+            ),
+          )
+          .join('') +
+        '</section>'
+      : '') +
+    '</article>';
   mealBar16();
 }
 function syncDraft16() {
@@ -385,7 +407,8 @@ handle = function (a, v) {
       if (page === 'mealReview16') return openRoomCapture12('room', reviewKey16, 2);
       return;
     case 'reviewPhoto16': {
-      const x = page === 'mealReview16' && photos12(reviewKey16).find((y) => y.id === v);
+      const k = page === 'mealReview16' ? reviewKey16 : page === 'record' && dest12();
+      const x = k && photos12(k).find((y) => y.id === v);
       if (x) return previewAsset12(x);
       return;
     }

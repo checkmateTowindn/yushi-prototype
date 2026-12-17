@@ -1,6 +1,7 @@
 // 日常餐单与搭子点菜。沿用原型的食谱、相机、做饭和资源库。
 (() => {
   const migrated = migrateHomes();
+  indexSavedFilms12();
   const baseRender = render,
     baseHandle = handle;
   const art = '<img class="pair" src="./yushi-prototype/dinner.svg" alt="">';
@@ -36,9 +37,15 @@
   function daily() {
     const all = slots
       .filter((s) => !db.plans[key(day, s)]?.cancelled)
-      .filter(
-        (s) => ['早餐', '午餐', '晚餐'].includes(s) || titleMeal(db.plans[key(day, s)] || p0()),
-      );
+      .filter((s) => {
+        const k = key(day, s);
+        return (
+          ['早餐', '午餐', '晚餐'].includes(s) ||
+          db.plans[k]?.done ||
+          titleMeal(db.plans[k] || p0()) ||
+          mealMediaCount(k)
+        );
+      });
     const active =
       all.find((s) => db.plans[key(day, s)]?.cooking && !db.plans[key(day, s)]?.done) ||
       all
@@ -59,7 +66,9 @@
           (slots.some(
             (s) =>
               !db.plans[key(i, s)]?.cancelled &&
-              (db.plans[key(i, s)]?.done || titleMeal(db.plans[key(i, s)] || p0())),
+              (db.plans[key(i, s)]?.done ||
+                titleMeal(db.plans[key(i, s)] || p0()) ||
+                mealMediaCount(key(i, s))),
           )
             ? 'hasplan'
             : ''),
@@ -90,23 +99,23 @@
     const together = db.plans[k] ? store12().shared[k] || [] : defaultTable(k);
     const withNames = together.map(dinerDisplayName).join('、');
     const image = p.ids.map(get).find(photo);
+    const count = mealMediaCount(k);
+    const library = act(
+      'mealLibrary:' + k,
+      icon8.photo + '资源库' + (count ? ' · ' + count : ''),
+      'dtext',
+      s + '资源库',
+    );
     const actions =
-      act(
-        'mealLibrary:' + k,
-        icon8.photo +
-          '资源库' +
-          (reviewFacts16(k)
-            ? ' · ' + (photos12(k).length + (tagged12(k) ? onRoomLinks12(tagged12(k)).length : 0))
-            : ''),
-        'dtext',
-        s + '资源库',
-      ) + act('shareMeal:' + k, recipeIcon('share') + '共享', 'dtext', s + '共享');
+      library + act('shareMeal:' + k, recipeIcon('share') + '共享', 'dtext', s + '共享');
     const main = p.done
       ? act('rec:' + p.done, '回看', 'solid')
       : act('make:' + s, p.cooking ? '继续做饭' : p.ids.length ? '开始做饭' : '完成', 'solid');
     const extra = open ? `<div class="expanded">${mealCardBody(p, k)}${mealExtras(k)}</div>` : '';
     const editBtn = p.done ? '' : act('editFromList17:' + s, pen16, 'dicon', '编辑' + s);
     const label = `<span class="sunmark">${mealIcon(s.split(' · ')[0])}</span><b>${E(s)}</b>`;
+    if (count && !name && !p.done)
+      return `<article class="dmeal"><div class="dline librarySlot"><b>${label}</b><i></i>${library}${act('createMeal:' + k, '＋ 创建', 'dtext', '创建' + s)}</div></article>`;
     const toggle = 'toggleMealCard:' + s;
     if (!featured && !open)
       return `<article class="dmeal">${act(name || p.done ? toggle : 'createMeal:' + k, label + '<span class="summary">' + E(p.mealName || name || (p.done ? '餐照' : withNames ? '和' + withNames + '一起吃' : '')) + '</span>' + (p.done ? '<span class="done">已完成</span>' : !name ? '<span class="new">＋ 创建</span>' : '') + (name ? svg('next') : ''), 'collapsed')}</article>`;
@@ -150,7 +159,7 @@
         'vipline',
       ) +
       card(
-        row('素材库', '', 'movie', 'go:library12') +
+        row('素材库', '', 'movie', 'go:library12', libraryCount()) +
           row('吃饭搭子', '', 'me', 'go:prefs') +
           row('我的电子菜单', '', 'book', 'menu') +
           row('饮食回忆', '', 'plan', 'memories'),
@@ -308,7 +317,7 @@
       );
     if (page === 'room12') {
       const r = tagged12(rk12);
-      if (r?.savedFilm && videoFor12(r.savedFilm) && !r.surprise)
+      if (r?.savedFilm && mealFilms12(rk12).some((c) => c.id === r.savedFilm))
         $('.head14')?.insertAdjacentHTML('afterend', act('savedFilm', '回看成片', 'dtext'));
       if (r?.members.length) {
         const hidden = r.links.filter((l) => videoFor12(l.id)?.owner !== '我').length;
@@ -397,6 +406,7 @@
     buddyFlow(ui),
     tableFlow(ui),
     mealTouchFlow(ui),
+    mediaLibraryFlow(ui),
   ];
   handle = function (a, v) {
     if (db.loggedOut && !['auth', 'code', 'checkCode', 'habit', 'close'].includes(a)) return;
@@ -446,9 +456,9 @@
         return render();
       }
       case 'savedFilm': {
-        const r = tagged12(rk12);
-        const x = videoFor12(r?.savedFilm);
-        if (!x || r.surprise) return;
+        const k = page === 'mealReview16' ? reviewKey16 : rk12;
+        const x = mealFilms12(k).find((film) => film.id === (v || tagged12(k)?.savedFilm));
+        if (!x) return;
         sheet(
           '成片',
           `<video class="clipReview" controls playsinline src="${E(source12(x))}"></video><a class="btn light" download="玉食短片" href="${E(source12(x))}">保存成片</a>`,
@@ -643,7 +653,8 @@
     }
     return baseHandle(a, v);
   };
-  render();
+  if (location.hash === '#library' && !db.loggedOut) openShelf13();
+  else render();
   if (!migrated) toast('旧记录还未合并，请保留本机数据');
   window.addEventListener('storage', (e) => {
     if (e.key !== 'yushiDailyV1' || !e.newValue) return;

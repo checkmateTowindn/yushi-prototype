@@ -341,7 +341,16 @@ function cookingFlow({ act, line, field, options, times, baseHandle, heart, curr
     if (c.view === 'review' && c.media.kind === 'photo' && (!c.scope12 || c.autoTarget)) {
       $('.capActions5')?.insertAdjacentHTML('afterbegin', btn('记录一餐', 'photoLog'));
       const save = $('[data-do=capSave]');
-      if (save) save.textContent = '关联餐单';
+      if (save) {
+        save.textContent = '添加到餐单';
+        if (!c.scope12 && !c.stockOnly) {
+          const actions = document.createElement('div');
+          actions.className = 'librarySaveOptions';
+          save.replaceWith(actions);
+          actions.append(save);
+          actions.insertAdjacentHTML('beforeend', act('keepPhoto', '仅存素材库'));
+        }
+      }
     }
     if (c.view === 'review' && c.scope12 === 'step' && c.media?.kind === 'video') {
       const save = $('[data-do=capSave]');
@@ -422,6 +431,10 @@ function cookingFlow({ act, line, field, options, times, baseHandle, heart, curr
       },
       quickLog() {
         log();
+      },
+      keepPhoto() {
+        if (capture5?.view === 'review' && !capture5.scope12 && !capture5.stockOnly)
+          return saveCapture5('');
       },
       async photoLog() {
         const c = capture5;

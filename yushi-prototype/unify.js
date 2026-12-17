@@ -121,6 +121,7 @@ function mergeCalendars(current, incoming) {
       delete changed.clips[id];
       for (const room of Object.values(changed.rooms || {})) {
         if (room.savedFilm === id) room.savedFilm = newId;
+        if (room.filmIds) room.filmIds = room.filmIds.map((x) => (x === id ? newId : x));
         for (const link of room.links || []) if (link.id === id) link.id = newId;
         for (const scene of room.film || [])
           scene.ids = scene.ids.map((value) => (value === id ? newId : value));

@@ -1,0 +1,262 @@
+/* 素材库沿用餐单的纸张、胶带和手绘笔触。 */
+.phone[data-scene='library12'] .view {
+  padding: 0 16px 24px;
+}
+.albumCamera {
+  border: 0;
+  width: 40px;
+  height: 40px;
+  background: var(--pen-camera) center / 27px auto no-repeat;
+}
+.albumFilters {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  z-index: 2;
+  padding: 1px 0 7px;
+  background: var(--grain), var(--paper);
+}
+.albumFilters button {
+  flex: 1;
+  background: none;
+  border: 0;
+  padding: 0 3px;
+  min-height: 44px;
+  white-space: nowrap;
+  font: 400 18px var(--pen);
+  color: var(--mut);
+}
+.albumFilters button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--pen-swipe) center 73% / 85% 16px no-repeat;
+}
+.albumDay h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 20px/1.5 var(--pen);
+  margin: 8px 1px 15px;
+}
+.albumDay h2::after {
+  content: '';
+  flex: 1;
+  height: 6px;
+  background: var(--pen-rule) center / 100% 100% no-repeat;
+}
+.albumDay h2 small {
+  color: var(--mut);
+  order: 1;
+  font: 12px var(--sans);
+}
+.albumGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+  padding-bottom: 16px;
+}
+.albumItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 0;
+  background: var(--grain), var(--card);
+  border: 1px solid #c8b89c;
+  border-radius: 7px 5px 8px 4px;
+  box-shadow: 1px 2px 0 #bba37a38;
+}
+.albumItem:nth-child(4n + 1)::before {
+  content: '';
+  position: absolute;
+  width: 60px;
+  height: 20px;
+  background: var(--pen-tape) center / 100% 100% no-repeat;
+  left: calc(50% - 30px);
+  top: -9px;
+  z-index: 1;
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.albumThumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border: 0;
+  padding: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background:
+    var(--pen-album) center / 40% no-repeat,
+    var(--wash);
+}
+.albumThumb :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.albumThumb span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 6px 7px;
+  text-align: left;
+  color: white;
+  font-size: 12px;
+  text-shadow: 0 1px 2px #271c12;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.albumType {
+  top: 0;
+  background: linear-gradient(#231b13aa, transparent);
+}
+.albumTime {
+  bottom: 0;
+  background: linear-gradient(transparent, #231b13bc);
+}
+.albumLinks {
+  padding: 3px 2px;
+  margin-bottom: auto;
+}
+.albumLinks > span,
+.albumMeal,
+.albumAdd {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  padding: 0;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.albumLinks > span {
+  color: var(--mut);
+}
+.albumAdd {
+  border-top: 1px dashed var(--line);
+  min-height: 40px;
+  color: var(--jade);
+  font: 400 17px var(--pen);
+  justify-content: center;
+  gap: 3px;
+}
+.albumItem .ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.albumEmpty {
+  margin-top: 18vh;
+  text-align: center;
+  color: var(--mut);
+  font: 400 20px var(--pen);
+}
+.albumEmpty::before {
+  content: '';
+  display: block;
+  height: 86px;
+  margin-bottom: 14px;
+  background: var(--pen-album) center / contain no-repeat;
+  transform: rotate(-5deg);
+}
+.albumPicker,
+.librarySlot > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.librarySlot > b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.librarySlot button {
+  flex: none;
+}
+.albumPicker input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.albumChoices {
+  max-height: 42dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 10px;
+}
+.albumChoice {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  border-bottom: 1px dashed var(--line);
+  text-align: left;
+  padding: 8px 3px;
+  min-height: 49px;
+}
+.albumChoice b,
+.albumConfirm strong {
+  font: 400 19px var(--pen);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.albumChoice span {
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mut);
+}
+.albumChoice em {
+  font: 13px var(--sans);
+  color: var(--jade);
+}
+.albumChoice:disabled {
+  opacity: 0.68;
+}
+.albumConfirm {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: var(--grain), var(--wash);
+  border-radius: var(--paper-edge);
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+.albumConfirm small {
+  color: var(--jade);
+}
+.librarySaveOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.librarySaveOptions button + button {
+  border-radius: var(--button-edge);
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid #ffffff70;
+  font-weight: 650;
+}
+@media (max-width: 360px) {
+  .albumFilters button,
+  .albumAdd {
+    font-size: 16px;
+  }
+  .albumMeal {
+    font-size: 12px;
+  }
+}

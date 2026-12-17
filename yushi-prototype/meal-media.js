@@ -29,7 +29,12 @@ function tagged12(k) {
   return store12().rooms[k];
 }
 function photos12(k) {
-  return (store12().photos[k] || []).filter((x) => x.sample || clipSrc12.has(x.id));
+  const shared = store12().shared[k] || [];
+  return (store12().photos[k] || []).filter(
+    (x) =>
+      (x.sample || clipSrc12.has(x.id)) &&
+      (x.owner === '我' || (!db.plans[k]?.mealSurprise && shared.includes(x.owner))),
+  );
 }
 function newRoom12(k) {
   return (
@@ -53,18 +58,39 @@ function videoFor12(id) {
 function source12(c) {
   return clipSrc12.get(c.id) || (c.kind === 'video' ? video5 : plate5);
 }
-function onRoomLinks12(r) {
-  return r.links.filter(
-    (x) =>
-      videoFor12(x.id) &&
-      (videoFor12(x.id).owner === '我' ||
-        (!r.surprise && r.members.includes(videoFor12(x.id).owner))),
-  );
+function onRoomLinks12(r, k = rk12) {
+  if (!r) return [];
+  const hidden = db.plans[k]?.mealSurprise;
+  return r.links.filter(({ id }) => {
+    const c = videoFor12(id);
+    return (
+      c && !c.film && (c.owner === '我' || (!hidden && !r.surprise && r.members.includes(c.owner)))
+    );
+  });
 }
-function addLink12(r, id, paired = false) {
-  if (r.links.some((x) => x.id === id)) return false;
-  r.links.push({ id, phase: r.phase, moment: paired ? activeMom12(r) : next12(), included: true });
-  return true;
+// 保存的成片与待合成片段分开。旧数据的 savedFilm 仅指向最后一次导出。
+function indexSavedFilms12() {
+  const resources = db.flow12;
+  if (!resources) return;
+  for (const clip of Object.values(resources.clips)) {
+    if (!clip.film || !clip.mealKey) continue;
+    const room = resources.rooms[clip.mealKey];
+    if (room && !(room.filmIds ??= []).includes(clip.id)) room.filmIds.push(clip.id);
+  }
+}
+function mealFilms12(k) {
+  const room = tagged12(k);
+  if (!room || room.surprise) return [];
+  const ids = new Set([...(room.filmIds || []), room.savedFilm]);
+  return [...ids]
+    .map(videoFor12)
+    .filter(
+      (c) =>
+        c?.film &&
+        !tagged12(c.mealKey)?.surprise &&
+        (c.owner === '我' || (!db.plans[k]?.mealSurprise && room.members.includes(c.owner))),
+    )
+    .sort((a, b) => b.at - a.at);
 }
 function storeAsset12(kind, m, owner = '我') {
   if (m?.storedAsset?.kind === kind) return m.storedAsset;
@@ -112,7 +138,8 @@ async function releaseLocalAsset12(asset) {
 }
 async function hydrateSpace(resources = db.flow12) {
   if (!resources) return;
-  const assets = [...Object.values(resources.clips), ...Object.values(resources.photos).flat()];
+  const all = [...Object.values(resources.clips), ...Object.values(resources.photos).flat()];
+  const assets = [...new Map(all.map((asset) => [asset.id, asset])).values()];
   await Promise.all(
     assets
       .filter((asset) => asset.local && !clipSrc12.has(asset.id))
@@ -124,7 +151,7 @@ async function hydrateSpace(resources = db.flow12) {
       }),
   );
   if (
-    ['plan', 'meal', 'mealReview16', 'room12', 'library12', 'record'].includes(page) &&
+    ['plan', 'meal', 'mealReview16', 'room12', 'profile', 'library12', 'record'].includes(page) &&
     !$('.overlay') &&
     !capture5
   )
@@ -216,7 +243,7 @@ function drawPanel12(k, showRoom = true) {
       '</button></div>' +
       (pics
         ? '<div class="foodPhotos12">' + pics + '</div>'
-        : '<p class="quiet12">可以拍成品或餐桌，照片只留在餐卡。</p>') +
+        : '<p class="quiet12">可以拍成品或餐桌，照片也会收进素材库。</p>') +
       (members.length
         ? '<button class="samplePhoto12" data-do="simulatePhoto12:' +
           k +
@@ -230,12 +257,12 @@ function drawPanel12(k, showRoom = true) {
           '"><span class="square">' +
           svg('movie') +
           '</span><span class="grow"><strong>' +
-          (r ? '视频房间' : '一起拍') +
+          (r ? '做饭过程' : '一起拍') +
           '</strong><small>' +
           (r
             ? r.film
               ? '做饭片可回看'
-              : onRoomLinks12(r).length + ' 段视频'
+              : onRoomLinks12(r, k).length + ' 段视频'
             : '单独收集视频片段，不混入照片') +
           '</small></span>' +
           svg('next') +
@@ -261,7 +288,7 @@ function showRoom12() {
     '</span><h1 class="title">' +
     E(describeKey12(rk12)) +
     '</h1><p>各拍几秒，拼成这顿的做饭片。</p></div>' +
-    '<div class="roomPeople12"><div><strong>房间成员</strong><small>' +
+    '<div class="roomPeople12"><div><strong>一起拍的搭子</strong><small>' +
     E(caption) +
     '</small></div><button data-do="roomMembers12">' +
     (r.members.length ? '管理成员' : '邀请一起拍') +
@@ -339,29 +366,6 @@ function showRoom12() {
       '</footer>',
   );
 }
-function showLibrary12() {
-  const own = Object.values(store12().clips)
-    .filter((c) => c.owner === '我' && videoFor12(c.id))
-    .sort((a, b) => b.at - a.at);
-  $('.view').innerHTML = own.length
-    ? card(
-        own
-          .map(
-            (x) =>
-              '<div class="roomClip12"><button class="clipPlay12" data-do="clipPlay12:' +
-              x.id +
-              '"><img src="' +
-              wok5 +
-              '" alt=""><span><strong>做饭片段</strong><small>' +
-              E(x.sample ? '示例原片' : '本次相册视频') +
-              '</small></span></button><button class="link12" data-do="attachLibrary12:' +
-              x.id +
-              '">加到房间</button></div>',
-          )
-          .join(''),
-      )
-    : '<div class="roomEmpty12">' + svg('movie') + '<strong>还没有做饭片段</strong></div>';
-}
 function openRoomCapture12(kind, k, phase = 0) {
   openCam5(k, phase);
   capture5.scope12 = kind;
@@ -398,8 +402,8 @@ paintCap5 = function () {
         c.media.kind === 'photo'
           ? '添加照片'
           : c.scope12 === 'room' || c.scope12 === 'step'
-            ? '加到视频房间'
-            : '保存片段';
+            ? '保存到这餐'
+            : '存到素材库';
     }
   }
 };
@@ -413,11 +417,13 @@ function returnSaved12(c, msg) {
   render(true);
   if (c.lastFocus?.isConnected) c.lastFocus.focus({ preventScroll: true });
   else $('.bar button, .top button')?.focus({ preventScroll: true });
-  if (msg !== '已私密保存到素材库') toast(msg);
+  if (msg) toast(msg);
+  else showShelfToast13();
 }
 saveCapture5 = function (k) {
   const c = capture5;
-  if (!c?.media || c.media.kind !== 'photo' || !k) return;
+  // 空键只存个人照片，不对应日历中的任何餐次。
+  if (!c?.media || c.media.kind !== 'photo' || k == null || (c.view === 'target' && !k)) return;
   if (c.media.url && !c.media.storedAsset) return saveUploadedCapture12(c, () => saveCapture5(k));
   const p = storeAsset12('photo', c.media);
   const photos = store12().photos[k] || (store12().photos[k] = []);
@@ -427,22 +433,17 @@ saveCapture5 = function (k) {
     toast('本地存储空间不足');
     return false;
   }
-  returnSaved12(c, '照片已留在 ' + dateLabel12(k));
+  returnSaved12(c, k ? '照片已留在 ' + dateLabel12(k) : '');
 };
 function saveVideo12(c) {
   const x = storeAsset12('video', c.media);
   store12().clips[x.id] = x;
-  const bound = c.scope12 === 'room' || c.scope12 === 'step';
-  if (bound) {
-    const r = newRoom12(c.k);
-    const phase = c.scope12 === 'step' ? c.phase : r.phase,
-      moment = c.moment12 || next12();
-    r.phase = phase;
-    r.stepMoments[phase] = moment;
-    r.links.push({ id: x.id, phase, moment, included: true });
+  if (!persist()) {
+    delete store12().clips[x.id];
+    toast('本地存储空间不足');
+    return false;
   }
-  persist();
-  returnSaved12(c, bound ? '已加入视频房间，原片也在素材库' : '已私密保存到素材库');
+  returnSaved12(c);
 }
 function previewAsset12(x) {
   const focus = document.activeElement;
@@ -463,7 +464,7 @@ function restrict12(e) {
   ) {
     e.stopImmediatePropagation();
     e.target.value = '';
-    c.error = c.scope12 === 'photo' ? '请选择图片' : '视频房间只收视频';
+    c.error = c.scope12 === 'photo' ? '请选择图片' : '请选择视频';
     paintCap5();
   }
 }
@@ -502,7 +503,7 @@ function showFilm12() {
     scenes = r ? safeFilm12(r) : [];
   const v = $('.view');
   if (!scenes.length) {
-    v.innerHTML = '<p class="empty">没有可播放的入片素材。返回房间重新选择。</p>';
+    v.innerHTML = '<p class="empty">没有可播放的入片素材。返回这餐重新选择。</p>';
     return;
   }
   filmIndex12 = Math.min(filmIndex12, scenes.length - 1);
@@ -511,7 +512,9 @@ function showFilm12() {
     E(dateLabel12(rk12)) +
     '</strong><span>' +
     scenes.length +
-    ' 段 · 仅房间成员</span></div><div id="filmStage12"></div>' +
+    ' 段 · ' +
+    (r.members.length ? '一起拍的搭子可见' : '仅自己可见') +
+    '</span></div><div id="filmStage12"></div>' +
     '<div class="filmTransport12"><button data-do="filmPrev12">上一段</button><button data-do="filmPlay12">播放全片</button><button data-do="filmNext12">下一段</button></div>' +
     '<div id="filmExport12" class="quiet12" role="status"><label><input id="originalSound" type="checkbox" checked> 保留原声</label></div>';
   v.insertAdjacentHTML(
@@ -595,7 +598,7 @@ async function export12() {
     typeof MediaRecorder === 'undefined' ||
     typeof canvas.captureStream !== 'function'
   ) {
-    node.textContent = '这个浏览器不支持本地导出。仍可在房间里回看。';
+    node.textContent = '这个浏览器不支持本地导出。仍可在本餐回看。';
     return;
   }
   stopFilm12();
@@ -608,10 +611,14 @@ async function export12() {
   let stream, recorder;
   const videos = [];
   try {
-    const scale = navigator.hardwareConcurrency >= 6 ? 3 : 2;
+    // 浏览器版优先使用 VP8，降低桌面内嵌浏览器对硬件编码器的依赖。
+    const mime = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((type) =>
+      MediaRecorder.isTypeSupported(type),
+    );
+    const scale = 2;
     canvas.width = 360 * scale;
     canvas.height = 640 * scale;
-    const g = canvas.getContext('2d');
+    const g = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
     g.scale(scale, scale);
     stream = canvas.captureStream(30);
     if (audio && window.AudioContext) {
@@ -620,9 +627,6 @@ async function export12() {
       mix = ctx.createMediaStreamDestination();
       stream.addTrack(mix.stream.getAudioTracks()[0]);
     }
-    const mime = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find((x) =>
-      MediaRecorder.isTypeSupported(x),
-    );
     recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
     const chunks = [];
     const result = new Promise((resolve, reject) => {
@@ -699,7 +703,11 @@ async function export12() {
         };
         requestAnimationFrame(step);
       });
-      vs.forEach((v) => v.pause());
+      for (const v of vs) {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+      }
     }
     recorder.stop();
     const data = await result;
@@ -712,15 +720,26 @@ async function export12() {
     stored.film = true;
     stored.mealKey = keySnap;
     store12().clips[stored.id] = stored;
+    const previousFilm = r.savedFilm,
+      exported = db.exported;
     r.savedFilm = stored.id;
-    a.click();
+    (r.filmIds ??= []).push(stored.id);
     db.exported = true;
-    persist();
+    if (!persist()) {
+      r.savedFilm = previousFilm;
+      r.filmIds.pop();
+      db.exported = exported;
+      delete store12().clips[stored.id];
+      URL.revokeObjectURL(url);
+      await releaseLocalAsset12(stored);
+      throw Error('存储空间不足，成片还没有保存');
+    }
+    a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    node.textContent = '已生成短片';
+    node.textContent = '已保存到素材库';
   } catch (e) {
     if (recorder?.state === 'recording') recorder.stop();
-    if (node.isConnected) node.textContent = e.message || '合成失败，仍可回看房间片段。';
+    if (node.isConnected) node.textContent = e.message || '合成失败，仍可回看本餐片段。';
   } finally {
     videos.forEach((v) => v.pause());
     stream?.getTracks().forEach((t) => t.stop());
@@ -734,11 +753,11 @@ function editMembers12(k, kind) {
   const active = card ? store12().shared[k] || [] : r?.members || [];
   const list = sharingFriendNames(active);
   sheet(
-    card ? '共享这张餐卡' : '邀请进入视频房间',
+    card ? '共享这张餐卡' : '邀请一起拍',
     note(
       card
-        ? '只共享这餐的记录和照片，不改变用餐人数，也不会给对方开通房间权限。'
-        : '只开放这个视频房间，不会邀请对方看餐卡，也不把对方计入餐食份数。',
+        ? '只共享这餐的记录和照片，不改变用餐人数，做饭过程单独共享。'
+        : '只共享这餐的做饭视频，不改变用餐人数。',
     ) +
       cardHTML12(
         list
@@ -763,8 +782,6 @@ function cardHTML12(x) {
 }
 render = function (keep = false) {
   beforeRender12(keep);
-  if (page === 'profile') renderProfileShelf();
-  if (page === 'library12') showLibrary12();
   if (page === 'room12') showRoom12();
   if (page === 'film12') showFilm12();
   if (page === 'meal' || page === 'record') {
@@ -790,7 +807,7 @@ render = function (keep = false) {
       old = $('.bar [data-do="v3FromMeal"]');
     let roomInBar = false;
     if (page === 'meal' && bar) {
-      const label = tagged12(k) ? '视频房间' : '一起拍';
+      const label = tagged12(k) ? '做饭过程' : '一起拍';
       if (old) {
         old.dataset.do = 'roomOpen12:' + k;
         old.textContent = label;
@@ -805,7 +822,7 @@ render = function (keep = false) {
   }
   if (page === 'finish') {
     const b = $('.bar [data-do="finishmovie"]');
-    if (b) b.textContent = '完成并打开视频房间';
+    if (b) b.textContent = '完成并查看做饭过程';
   }
   if (page === 'plan') {
     $('.planFrame')
@@ -816,7 +833,7 @@ render = function (keep = false) {
         if (!titleMeal(p) && !p.done && (photos12(k).length || tagged12(k))) {
           const sub = b.querySelector('.slotSub');
           if (sub)
-            sub.textContent = photos12(k).length ? '未排菜 · 有餐卡照片' : '未排菜 · 有视频房间';
+            sub.textContent = photos12(k).length ? '未排菜 · 有餐卡照片' : '未排菜 · 已开启一起拍';
         }
       });
   }
@@ -877,56 +894,9 @@ handle = function (a, v) {
     case 'clipPlay12': {
       const x = videoFor12(v);
       if (!x) return;
-      if (
-        (page === 'library12' && x.owner === '我') ||
-        (page === 'room12' && onRoomLinks12(tagged12(rk12)).some((y) => y.id === v))
-      )
+      if (page === 'room12' && onRoomLinks12(tagged12(rk12)).some((y) => y.id === v))
         return previewAsset12(x);
       return;
-    }
-    case 'attachLibrary12': {
-      const x = videoFor12(v);
-      if (!x || x.owner !== '我' || page !== 'library12') return;
-      const rooms = Object.keys(store12().rooms);
-      return sheet(
-        '加到哪个视频房间？',
-        rooms.length
-          ? card(
-              rooms
-                .map((k, i) =>
-                  row(dateLabel12(k), describeKey12(k), 'movie', 'chooseLibRoom12:' + i + '|' + v),
-                )
-                .join(''),
-            )
-          : note('还没有视频房间。先到某顿饭的「照片与视频」补一段视频，再把素材加进去。'),
-      );
-    }
-    case 'chooseLibRoom12': {
-      const [i, id] = v.split('|'),
-        k = Object.keys(store12().rooms)[+i],
-        x = videoFor12(id),
-        r = tagged12(k);
-      if (!r || x?.owner !== '我') return;
-      return sheet(
-        '加到视频房间？',
-        note(
-          dateLabel12(k) +
-            ' · ' +
-            E(describeKey12(k)) +
-            (r.members.length ? '。加进去后房间成员可以看。' : '。这个房间目前只有你。'),
-        ) + btn('确认加入', 'confirmLibRoom12:' + v),
-      );
-    }
-    case 'confirmLibRoom12': {
-      const [i, id] = v.split('|'),
-        k = Object.keys(store12().rooms)[+i],
-        x = videoFor12(id),
-        r = tagged12(k);
-      if (!r || x?.owner !== '我') return;
-      const ok = addLink12(r, id);
-      persist();
-      render(true);
-      return toast(ok ? '已加入视频房间，原片仍在素材库' : '这段已经在房间里');
     }
     case 'cardShare12':
       return editMembers12(v, 'card');
@@ -947,7 +917,7 @@ handle = function (a, v) {
       }
       persist();
       render(true);
-      return toast(a === 'setCardShare12' ? '餐卡共享已更新' : '房间成员已更新');
+      return toast(a === 'setCardShare12' ? '餐卡共享已更新' : '一起拍的搭子已更新');
     }
     case 'roomPhase12': {
       const r = tagged12(rk12);
@@ -1051,8 +1021,7 @@ render();
 
 // 周餐单与素材入口
 const previousRender13 = render,
-  previousHandle13 = handle,
-  previousVideo13 = saveVideo12;
+  previousHandle13 = handle;
 function mealSummary13(d, s) {
   const k = key(d, s),
     p = db.plans[k] || p0(),
@@ -1060,12 +1029,12 @@ function mealSummary13(d, s) {
     photos = photos12(k),
     title = titleMeal(p);
   const photosCount = photos.length,
-    clipCount = r ? onRoomLinks12(r).length : 0,
+    clipCount = onRoomLinks12(r, k).length,
     filmCount = r ? safeFilm12(r).length : 0;
   const extras = [
     title || p.done ? p.serves + ' 人份' : '',
     photosCount ? photosCount + ' 张照片' : '',
-    filmCount ? '做饭片' : clipCount ? clipCount + ' 段视频' : r ? '有视频房间' : '',
+    filmCount ? '做饭片' : clipCount ? clipCount + ' 段视频' : r ? '已开启一起拍' : '',
   ].filter(Boolean);
   const pick = p.ids.map((id) => get(id)).find((x) => x && recipePhoto5(x.exampleBase || x.id));
   const img = photos[0]
@@ -1143,19 +1112,8 @@ function openShelf13() {
   root('profile');
   set('library12');
 }
-function renderProfileShelf() {
-  const own = Object.values(store12().clips).filter(
-    (c) => c.owner === '我' && videoFor12(c.id),
-  ).length;
-  $('.view [data-do="go:prefs"]')?.insertAdjacentHTML(
-    'beforebegin',
-    row('素材库', '', 'movie', 'go:library12', '<span class="shelfCount13">' + own + ' 段</span>'),
-  );
-}
-saveVideo12 = function (c) {
-  const viaRoom = c.scope12 === 'room' || c.scope12 === 'step';
-  previousVideo13(c);
-  if (viaRoom) return;
+function showShelfToast13() {
+  if (page === 'library12') return toast('已保存到素材库');
   const t = $('#toast');
   if (!t) return;
   t.innerHTML = '<span>已保存到素材库</span><button data-do="openShelf13">查看</button>';
@@ -1163,7 +1121,7 @@ saveVideo12 = function (c) {
   setTimeout(() => {
     if (t.isConnected && t.querySelector('[data-do="openShelf13"]')) t.classList.remove('on');
   }, 5500);
-};
+}
 render = function (keep = false) {
   previousRender13(keep);
   if (page === 'plan') renderMeals13();
@@ -1338,7 +1296,7 @@ showRoom12 = function () {
     filter +
     header +
     posts +
-    (who14 ? '<p class="quiet12">筛选只影响回看，短片仍使用房间里选中的片段。</p>' : '') +
+    (who14 ? '<p class="quiet12">短片会使用这餐选中的全部片段。</p>' : '') +
     demo;
   $('.view').insertAdjacentHTML(
     'afterend',
@@ -1375,7 +1333,7 @@ saveVideo12 = function (c) {
     toast('本地存储空间不足');
     return false;
   }
-  returnSaved12(c, c.scope12 === 'step' ? '已保存到本餐' : '已加入视频房间');
+  returnSaved12(c, '已保存到本餐');
 };
 drawScene12 = function (andPlay) {
   const r = tagged12(rk12);

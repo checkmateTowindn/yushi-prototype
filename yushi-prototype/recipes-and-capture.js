@@ -214,9 +214,9 @@ function renderCaptureMedia5(m, preview = false) {
     return (
       '<video class="capMedia5" src="' +
       (m.url || video5) +
-      '" poster="' +
-      wok5 +
-      '" playsinline ' +
+      '"' +
+      (m.url ? '' : ' poster="' + wok5 + '"') +
+      ' playsinline ' +
       (preview ? 'controls preload="metadata"' : 'muted') +
       '></video>'
     );
@@ -247,7 +247,9 @@ function paintCap5() {
     : c.view === 'target'
       ? '放到哪一餐？'
       : c.view === 'play'
-        ? '这餐的素材'
+        ? c.media.kind === 'photo'
+          ? '查看照片'
+          : '播放视频'
         : c.media.kind === 'video'
           ? '看看这一段'
           : '看看这一张';
@@ -273,22 +275,9 @@ function paintCap5() {
       ? '<form class="capDestination5" id="capDateForm">' +
         label(
           '日期',
-          '<select id="capDay5">' +
-            weekMap(
-              (d, i) =>
-                '<option value="' +
-                i +
-                '" ' +
-                (i === day ? 'selected' : '') +
-                '>' +
-                dayText(i) +
-                ' · 周' +
-                dows[((i % 7) + 7) % 7] +
-                '</option>',
-            ).join('') +
-            '</select>',
+          '<input type="date" required id="capDay5" value="' + localISO(dayOf()) + '">',
         ) +
-        label('餐次', '<select id="capSlot5">' + options(slots, slot) + '</select>') +
+        label('餐次', '<select required id="capSlot5"></select>') +
         '<p id="capDateHint5" class="capHint5"></p>' +
         '<button class="btn" type="submit">保存到这餐</button>' +
         '</form>'
@@ -362,19 +351,25 @@ function captureSample5(kind) {
   paintCap5();
 }
 function targetKey5() {
-  const d = +$('#capDay5').value,
-    s = $('#capSlot5').value;
-  return key(d, s);
+  return $('#capSlot5').value;
 }
-function targetHint5() {
-  const k = targetKey5(),
-    p = db.plans[k] || p0(),
-    h = $('#capDateHint5');
-  h.textContent = p.done
-    ? '补到这顿已完成的餐卡。'
-    : titleMeal(p)
-      ? '只存素材，不改已经排好的菜。'
-      : '这餐还没排菜，可以先存素材。';
+function targetHint5(reset = true) {
+  const select = $('#capSlot5');
+  if (reset) {
+    const value = $('#capDay5').value;
+    const keys = value ? mediaDestinations(dayOf(new Date(value + 'T12:00:00'))) : [];
+    select.innerHTML = keys
+      .map((k) => {
+        const p = db.plans[k],
+          s = splitKey(k)[1];
+        const title = p?.mealName || (p && titleMeal(p));
+        return `<option value="${E(k)}" ${s === slot ? 'selected' : ''}>${E(title ? s + ' · ' + title : s)}</option>`;
+      })
+      .join('');
+  }
+  const k = targetKey5();
+  $('#capDateHint5').textContent = k ? mediaAudience(capture5.media, k) : '请选择用餐日期';
+  $('#capDateForm [type=submit]').disabled = !k;
 }
 function saveCapture5(k) {
   const c = capture5;
@@ -488,7 +483,8 @@ handle = function (a, v) {
   }
 };
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'capDay5' || e.target.id === 'capSlot5') targetHint5();
+  if (e.target.id === 'capDay5') targetHint5();
+  if (e.target.id === 'capSlot5') targetHint5(false);
   if (e.target.id !== 'capFiles5' || capture5?.view !== 'finder') return;
   const f = e.target.files?.[0];
   e.target.value = '';
